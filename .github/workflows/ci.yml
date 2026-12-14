@@ -26,7 +26,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          # Share the build runtime selected by Cloudflare Pages.
+          # Share the build runtime selected by Cloudflare Workers Builds.
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile

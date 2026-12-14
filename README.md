@@ -14,7 +14,7 @@ Uses pnpm package manager.
 
 The `.node-version` file selects Node.js 24.22.0 for Cloudflare Workers Builds and CI, and
 `packageManager` in `package.json` pins pnpm `12.23.0` across local development, CI, and
-Workers Builds. Node.js 22.17 or newer is required by SvelteKit 3.4. Use Unix-native tools in the
+Workers Builds. Node.js 22.17 or newer is required by SvelteKit 3.5. Use Unix-native tools in the
 development environment.
 
 ### Local development
@@ -42,8 +42,8 @@ The security override in `pnpm-workspace.yaml` raises Tailwind Typography's
 `postcss-selector-parser` dependency to 7.1.6 or newer. ESLint 10.15 and `typescript-eslint`
 8.73 now depend on `minimatch` 11 directly, so no `minimatch` override is needed. Recheck
 `pnpm why postcss-selector-parser` and `pnpm audit` when upgrading `@tailwindcss/typography`;
-remove the override once upstream no longer needs it. Wrangler 4.166.0, `@cloudflare/vite-plugin` 1.70.1, and `@cloudflare/vitest-plugin` 1.9.0 pull
-patched `undici` 7.30.1 and 7.30.2, and the test plugin also resolves to patched `zod` 4.6.6.
+remove the override once upstream no longer needs it. Wrangler 4.173.1, `@cloudflare/vite-plugin` 1.72.2, and `@cloudflare/vitest-plugin` 1.11.3 pull
+patched `undici` 7.30.2 and 8.13.1, and the test plugin also resolves to patched `zod` 4.6.6.
 Miniflare pins patched `sharp` itself, so these packages need no security overrides. Run
 `pnpm why undici` and `pnpm audit` after updates to check the resolved dependency tree.
 
@@ -59,9 +59,9 @@ isolated D1 database. Adapter emulation would shadow those test bindings.
 
 ### TypeScript compatibility
 
-Keep `typescript` on 6.0.3 while the toolchain requires the JavaScript compiler API. SvelteKit 3.4
-declares TypeScript `^6.0.0`, `svelte-check` 4.7.8 supports TypeScript 5 and 6, and
-`typescript-eslint` 8.73.0 requires TypeScript `<6.1.0`.
+Keep `typescript` on 6.0.3 while the toolchain requires the JavaScript compiler API. SvelteKit 3.5
+and `svelte-check` 4.8.0 declare TypeScript `^6.0.0 || ^7.1.0`, while `typescript-eslint` 8.75.0
+still requires TypeScript `<6.1.0`.
 
 TypeScript 7.0 uses the native compiler and does not expose the API these tools need. Microsoft
 expects a new API in TypeScript 7.1; the tooling must then adopt it and publish compatible releases.
@@ -255,8 +255,8 @@ who request reduced motion.
 
 The current poster is small enough for regular Git. Use separate media storage for large videos
 or growing collections; Git LFS is another option when versioning large binaries is necessary,
-but requires checking build support and storage/bandwidth quotas. Cloudflare Pages limits each
-deployed asset to [25 MiB](https://developers.cloudflare.com/pages/platform/limits/).
+but requires checking build support and storage/bandwidth quotas. Cloudflare Workers Static Assets
+limits each deployed asset to [25 MiB](https://developers.cloudflare.com/workers/static-assets/limits/).
 
 The deliberately retro `/silly` section also contains a fictional biography at
 `/silly/who-is-ramis-bhatty`. It is a regular public page, linked from the silly homepage and served
@@ -320,7 +320,7 @@ pnpm dlx wrangler d1 migrations apply ramis-bookclub --remote
 
 The site deploys to Cloudflare Workers with Static Assets using `@sveltejs/adapter-cloudflare` 9 and
 Workers Builds. `.node-version` selects the tested Node.js 24.22.0 release shared across CI and
-Workers Builds (Node.js 22.17 or newer is required by SvelteKit 3.4).
+Workers Builds (Node.js 22.17 or newer is required by SvelteKit 3.5).
 
 - Production build command: `pnpm run build` (generates `.svelte-kit/cloudflare/worker/wrangler.json`
   and `.wrangler/deploy/config.json` automatically; `wrangler.jsonc` intentionally omits `main` and
