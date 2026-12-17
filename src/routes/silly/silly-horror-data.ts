@@ -88,3 +88,12 @@ export const HORROR_ALERT_CONFIG = {
 	toneFrequenciesHz: [698, 748, 1047] as const,
 	toneSagHz: 18
 } as const;
+
+const HAUNTED_UNPAUSE_DELAYS_MS = [14_000, 19_000, 11_000, 24_000, 16_000] as const;
+const HAUNTED_SKIP_DELAYS_MS = [22_000, 31_000, 18_000, 27_000, 34_000] as const;
+
+export function getNextHauntedMidiDelayMs(stepIndex: number, isPlaying: boolean): number {
+	const table = isPlaying ? HAUNTED_SKIP_DELAYS_MS : HAUNTED_UNPAUSE_DELAYS_MS;
+	const safeIndex = Math.abs(Math.floor(stepIndex)) % table.length;
+	return table[safeIndex];
+}

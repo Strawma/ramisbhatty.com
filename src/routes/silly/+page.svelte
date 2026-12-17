@@ -34,7 +34,6 @@
 	}));
 
 	const crtAudio = createCrtAudioController();
-	let crtAudioEnabled = $state(false);
 	let channelSnapping = $state(false);
 	let activeGlitch = $state<HorrorGlitchKind | null>(null);
 	let channelSnapTimer: number | undefined;
@@ -55,26 +54,11 @@
 		sillyTheme.toggle();
 		if (enteringHorror) {
 			triggerChannelSnap();
+			void crtAudio.start({ playAlert: true });
 		} else {
 			channelSnapping = false;
 			activeGlitch = null;
-		}
-	}
-
-	async function toggleCrtAudio() {
-		if (crtAudioEnabled) {
 			crtAudio.stop();
-			crtAudioEnabled = false;
-			return;
-		}
-		crtAudioEnabled = await crtAudio.start({ playAlert: true });
-	}
-
-	async function triggerBroadcastAlert() {
-		const ok = await crtAudio.triggerAlert();
-		if (ok) {
-			crtAudioEnabled = true;
-			triggerChannelSnap();
 		}
 	}
 
@@ -94,10 +78,26 @@
 	});
 
 	$effect(() => {
-		if (!sillyTheme.isHorror && crtAudioEnabled) {
+		if (!sillyTheme.isHorror) {
 			crtAudio.stop();
-			crtAudioEnabled = false;
+			return;
 		}
+		if (typeof window === 'undefined' || crtAudio.isActive()) return;
+
+		const handleFirstInteraction = (event: PointerEvent) => {
+			if (event.target instanceof Element && event.target.closest('[data-horror-exit]')) {
+				return;
+			}
+			window.removeEventListener('pointerdown', handleFirstInteraction);
+			if (sillyTheme.isHorror && !crtAudio.isActive()) {
+				void crtAudio.start({ playAlert: true });
+			}
+		};
+
+		window.addEventListener('pointerdown', handleFirstInteraction);
+		return () => {
+			window.removeEventListener('pointerdown', handleFirstInteraction);
+		};
 	});
 
 	$effect(() => {
@@ -193,25 +193,9 @@
 					<span class="font-bold text-neutral-800">CH-04 // RETRO MODE</span>
 				{/if}
 				<div class="flex flex-wrap items-center gap-2">
-					{#if sillyTheme.isHorror}
-						<button
-							type="button"
-							aria-pressed={crtAudioEnabled}
-							onclick={toggleCrtAudio}
-							class="silly-horror-btn px-2.5 py-1 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
-						>
-							{crtAudioEnabled ? 'TAPE AUDIO: ON' : 'TAPE AUDIO: OFF'}
-						</button>
-						<button
-							type="button"
-							onclick={triggerBroadcastAlert}
-							class="silly-horror-btn px-2.5 py-1 text-xs text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
-						>
-							ALERT TONE
-						</button>
-					{/if}
 					<button
 						type="button"
+						data-horror-exit
 						aria-pressed={sillyTheme.isHorror}
 						onclick={handleHorrorToggle}
 						class="px-2.5 py-1 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 {sillyTheme.isHorror

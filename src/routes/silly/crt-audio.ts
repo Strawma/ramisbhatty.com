@@ -2,7 +2,7 @@ import { HORROR_ALERT_CONFIG } from './silly-horror-data';
 
 export interface CrtAudioController {
 	start: (options?: { playAlert?: boolean }) => Promise<boolean>;
-	triggerAlert: () => Promise<boolean>;
+	isActive: () => boolean;
 	stop: () => void;
 }
 
@@ -22,10 +22,10 @@ function createSoftClipCurve(): Float32Array<ArrayBuffer> {
 export function createCrtAudioController(): CrtAudioController {
 	let context: AudioContext | null = null;
 	let masterGain: GainNode | null = null;
-	let ambientNoiseBuffer: AudioBuffer | null = null;
 	let stopNodes: (() => void) | null = null;
 	let stopAlert: (() => void) | null = null;
 	let flutterTimer: number | undefined;
+	let starting = false;
 
 	function cancelAlert() {
 		const cleanupAlert = stopAlert;
@@ -49,10 +49,10 @@ export function createCrtAudioController(): CrtAudioController {
 			flutterTimer = undefined;
 		}
 		cancelAlert();
+		starting = false;
 		stopNodes = null;
 		context = null;
 		masterGain = null;
-		ambientNoiseBuffer = null;
 
 		if (gain && activeContext) {
 			try {
@@ -233,11 +233,16 @@ export function createCrtAudioController(): CrtAudioController {
 		if (!AudioCtx) return false;
 
 		stop();
+		starting = true;
 
 		try {
 			const audioContext = new AudioCtx();
 			if (audioContext.state === 'suspended') {
 				await audioContext.resume();
+			}
+			if (!starting) {
+				void audioContext.close().catch(() => {});
+				return false;
 			}
 
 			const master = audioContext.createGain();
@@ -311,7 +316,7 @@ export function createCrtAudioController(): CrtAudioController {
 
 			context = audioContext;
 			masterGain = master;
-			ambientNoiseBuffer = noiseBuffer;
+			starting = false;
 			stopNodes = () => {
 				humFundamental.stop();
 				humHarmonic.stop();
@@ -328,20 +333,9 @@ export function createCrtAudioController(): CrtAudioController {
 		}
 	}
 
-	async function triggerAlert(): Promise<boolean> {
-		if (!context || !masterGain || !ambientNoiseBuffer || context.state === 'closed') {
-			return start({ playAlert: true });
-		}
-		try {
-			if (context.state === 'suspended') {
-				await context.resume();
-			}
-			scheduleAlertSequence(context, masterGain, ambientNoiseBuffer);
-			return true;
-		} catch {
-			return false;
-		}
+	function isActive(): boolean {
+		return starting || (context !== null && context.state !== 'closed');
 	}
 
-	return { start, triggerAlert, stop };
+	return { start, isActive, stop };
 }

@@ -703,6 +703,7 @@ test('the silly analogue-horror dark mode persists separately, works under reduc
 	const html = page.locator('html');
 
 	await expect(main).toHaveAttribute('data-silly-mode', 'normal');
+	await expect(page.getByRole('button', { name: /TAPE AUDIO/i })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'ALERT TONE' })).toHaveCount(0);
 	await expect(
 		page.getByRole('heading', { level: 1, name: 'WELCOME TO MY WEBSITE!!!' })
@@ -718,11 +719,8 @@ test('the silly analogue-horror dark mode persists separately, works under reduc
 		'aria-pressed',
 		'true'
 	);
-	await expect(page.getByRole('button', { name: /TAPE AUDIO: OFF/i })).toHaveAttribute(
-		'aria-pressed',
-		'false'
-	);
-	await expect(page.getByRole('button', { name: 'ALERT TONE' })).toBeVisible();
+	await expect(page.getByRole('button', { name: /TAPE AUDIO/i })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'ALERT TONE' })).toHaveCount(0);
 	await expect(main).not.toHaveAttribute('data-horror-glitch', /.+/);
 	await expect(
 		page.getByRole('heading', { level: 1, name: 'THIS BROADCAST HAS ENDED' })
@@ -786,6 +784,7 @@ test('the silly analogue-horror dark mode persists separately, works under reduc
 	await expect(main).toHaveAttribute('data-silly-mode', 'horror');
 	await page.getByRole('button', { name: /EXIT BROADCAST/i }).click();
 	await expect(main).toHaveAttribute('data-silly-mode', 'normal');
+	await expect(page.getByRole('button', { name: /TAPE AUDIO/i })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'ALERT TONE' })).toHaveCount(0);
 	await expect(
 		page.getByRole('heading', { level: 1, name: 'WELCOME TO MY WEBSITE!!!' })

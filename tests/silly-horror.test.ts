@@ -3,6 +3,7 @@ import {
 	formatHorrorTimestamp,
 	getHorrorClickMessage,
 	getHorrorPitchBend,
+	getNextHauntedMidiDelayMs,
 	getNextHorrorGlitchBurst,
 	HORROR_ALERT_CONFIG,
 	HORROR_ARCHIVE_RECORDS,
@@ -79,5 +80,20 @@ describe('silly analogue-horror mode helpers', () => {
 		expect(allFrequencies.every((freq) => freq > 200 && freq < 4000)).toBe(true);
 		expect(allFrequencies.some((freq) => restricted.has(freq))).toBe(false);
 		expect(HORROR_ALERT_CONFIG.toneSagHz).toBeGreaterThan(0);
+	});
+
+	it('schedules irregular haunted MIDI unpause and skip delays', () => {
+		const unpauseDelays = Array.from({ length: 5 }, (_, step) =>
+			getNextHauntedMidiDelayMs(step, false)
+		);
+		const skipDelays = Array.from({ length: 5 }, (_, step) =>
+			getNextHauntedMidiDelayMs(step, true)
+		);
+
+		expect(unpauseDelays.every((ms) => ms >= 10_000 && ms <= 25_000)).toBe(true);
+		expect(skipDelays.every((ms) => ms >= 15_000 && ms <= 35_000)).toBe(true);
+		expect(new Set(unpauseDelays).size).toBeGreaterThan(2);
+		expect(new Set(skipDelays).size).toBeGreaterThan(2);
+		expect(getNextHauntedMidiDelayMs(-2, false)).toBe(getNextHauntedMidiDelayMs(2, false));
 	});
 });

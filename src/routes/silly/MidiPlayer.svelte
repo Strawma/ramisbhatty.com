@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getHorrorPitchBend } from './silly-horror-data';
+	import { getHorrorPitchBend, getNextHauntedMidiDelayMs } from './silly-horror-data';
 
 	// MIDI is loaded lazily because the audio library and files are only useful after user input.
 	let {
@@ -42,6 +42,9 @@
 	let baseTempo = 120;
 	let baseTempoEvents: { event: MidiEvent; tempo: number }[] = [];
 	let wobbleStep = 0;
+	let hauntedStep = 0;
+	let loadToken = 0;
+	let destroyed = false;
 
 	const midiList = $derived(
 		Object.entries(midiFiles).map(([path, url]) => ({
@@ -122,7 +125,7 @@
 		return midiList[randomIndex];
 	}
 
-	async function playRandomSong() {
+	async function playRandomSong(options: { haunted?: boolean } = {}) {
 		const initialMidi = getRandomMidi();
 		if (!initialMidi) return;
 
@@ -132,22 +135,29 @@
 			if (!nextMidi) return;
 			midi = nextMidi;
 		}
-		await loadAndPlay(midi.url);
+		await loadAndPlay(midi.url, options);
 	}
 
-	async function loadAndPlay(url: string) {
+	async function loadAndPlay(url: string, options: { haunted?: boolean } = {}) {
+		const haunted = options.haunted ?? false;
+		const token = ++loadToken;
 		isLoading = true;
 		stopMonitoring();
 
-		const s = await initSynth();
-		if (!s) return;
-
 		try {
+			const s = await initSynth();
+			if (!s || destroyed || token !== loadToken || (haunted && !horror)) return;
+
 			const response = await fetch(url);
 			const arrayBuffer = await response.arrayBuffer();
+			if (destroyed || token !== loadToken || (haunted && !horror)) return;
 
 			const ac = s.getAudioContext();
-			if (ac.state === 'suspended') await ac.resume();
+			if (ac.state === 'suspended') {
+				await ac.resume().catch(() => {});
+			}
+			if (destroyed || token !== loadToken || (haunted && !horror)) return;
+			if (haunted && ac.state !== 'running') return;
 
 			s.stopMIDI();
 			// Loading a new MIDI can reset synth state, so reapply the current volume.
@@ -164,8 +174,33 @@
 		} catch (error) {
 			console.error('MIDI Load Error:', error);
 		} finally {
-			isLoading = false;
+			if (token === loadToken) {
+				isLoading = false;
+			}
 		}
+	}
+
+	async function resumeOrStartHaunted() {
+		if (destroyed || isLoading || isPlaying || !horror) return;
+		if (!synth || !currentMidiUrl) {
+			await playRandomSong({ haunted: true });
+			return;
+		}
+
+		const token = ++loadToken;
+		const s = synth;
+		const ac = s.getAudioContext();
+		if (ac.state === 'suspended') {
+			await ac.resume().catch(() => {});
+		}
+		if (destroyed || token !== loadToken || !horror || isPlaying || ac.state !== 'running') {
+			return;
+		}
+
+		applyHorrorModulation(s, true);
+		s.playMIDI();
+		isPlaying = true;
+		startMonitoring(s);
 	}
 
 	function startMonitoring(s: TinySynth) {
@@ -196,12 +231,15 @@
 		if (ac.state === 'suspended') await ac.resume();
 
 		if (isPlaying) {
+			loadToken += 1;
+			stopMonitoring();
 			synth.stopMIDI();
 			isPlaying = false;
 		} else {
 			applyHorrorModulation(synth, horror);
 			synth.playMIDI();
 			isPlaying = true;
+			startMonitoring(synth);
 		}
 	}
 
@@ -224,8 +262,45 @@
 	});
 
 	$effect(() => {
+		if (!horror || typeof window === 'undefined') return;
+
+		const currentlyPlaying = isPlaying;
+		let cancelled = false;
+		let timer: number | undefined;
+
+		const scheduleNext = () => {
+			const delayMs = getNextHauntedMidiDelayMs(hauntedStep++, currentlyPlaying);
+			timer = window.setTimeout(() => {
+				if (cancelled || destroyed || !horror) return;
+				if (currentlyPlaying) {
+					void playRandomSong({ haunted: true }).finally(() => {
+						if (!cancelled && !destroyed && horror && isPlaying) {
+							scheduleNext();
+						}
+					});
+				} else {
+					void resumeOrStartHaunted().finally(() => {
+						if (!cancelled && !destroyed && horror && !isPlaying) {
+							scheduleNext();
+						}
+					});
+				}
+			}, delayMs);
+		};
+
+		scheduleNext();
+
+		return () => {
+			cancelled = true;
+			if (timer !== undefined) clearTimeout(timer);
+		};
+	});
+
+	$effect(() => {
 		return () => {
 			// Audio and polling must stop when the route is destroyed or the player is replaced.
+			destroyed = true;
+			loadToken += 1;
 			stopMonitoring();
 			stopWobble(synth);
 			if (synth) synth.stopMIDI();
