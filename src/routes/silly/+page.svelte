@@ -11,7 +11,11 @@
 	import FactGenerator from './FactGenerator.svelte';
 	import Welcome from './Welcome.svelte';
 	import { createCrtAudioController } from './crt-audio';
-	import { SILLY_HORROR_STORAGE_KEY } from './silly-horror-data';
+	import {
+		getNextHorrorGlitchBurst,
+		SILLY_HORROR_STORAGE_KEY,
+		type HorrorGlitchKind
+	} from './silly-horror-data';
 	import { sillyTheme } from './silly-theme.svelte';
 	import './silly-horror.css';
 
@@ -32,6 +36,7 @@
 	const crtAudio = createCrtAudioController();
 	let crtAudioEnabled = $state(false);
 	let channelSnapping = $state(false);
+	let activeGlitch = $state<HorrorGlitchKind | null>(null);
 	let channelSnapTimer: number | undefined;
 
 	function triggerChannelSnap() {
@@ -52,6 +57,7 @@
 			triggerChannelSnap();
 		} else {
 			channelSnapping = false;
+			activeGlitch = null;
 		}
 	}
 
@@ -61,7 +67,15 @@
 			crtAudioEnabled = false;
 			return;
 		}
-		crtAudioEnabled = await crtAudio.start();
+		crtAudioEnabled = await crtAudio.start({ playAlert: true });
+	}
+
+	async function triggerBroadcastAlert() {
+		const ok = await crtAudio.triggerAlert();
+		if (ok) {
+			crtAudioEnabled = true;
+			triggerChannelSnap();
+		}
 	}
 
 	onMount(() => {
@@ -84,6 +98,45 @@
 			crtAudio.stop();
 			crtAudioEnabled = false;
 		}
+	});
+
+	$effect(() => {
+		if (!sillyTheme.isHorror || typeof window === 'undefined') {
+			activeGlitch = null;
+			return;
+		}
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			activeGlitch = null;
+			return;
+		}
+
+		let stepIndex = 0;
+		let waitTimer: number | undefined;
+		let burstTimer: number | undefined;
+		let cancelled = false;
+
+		const scheduleNext = () => {
+			const burst = getNextHorrorGlitchBurst(stepIndex);
+			stepIndex += 1;
+			waitTimer = window.setTimeout(() => {
+				if (cancelled) return;
+				activeGlitch = burst.kind;
+				burstTimer = window.setTimeout(() => {
+					if (cancelled) return;
+					activeGlitch = null;
+					scheduleNext();
+				}, burst.durationMs);
+			}, burst.delayMs);
+		};
+
+		scheduleNext();
+
+		return () => {
+			cancelled = true;
+			activeGlitch = null;
+			if (waitTimer !== undefined) clearTimeout(waitTimer);
+			if (burstTimer !== undefined) clearTimeout(burstTimer);
+		};
 	});
 </script>
 
@@ -116,6 +169,7 @@
 		class:silly-horror={sillyTheme.isHorror}
 		class:silly-horror-backdrop={sillyTheme.isHorror}
 		data-silly-mode={sillyTheme.isHorror ? 'horror' : 'normal'}
+		data-horror-glitch={activeGlitch ?? undefined}
 		style={sillyTheme.isHorror
 			? 'color-scheme: light;'
 			: 'color-scheme: light; background: linear-gradient(45deg, #ff00ff 0%, #00ff00 25%, #ff0000 50%, #00ffff 75%, #ffff00 100%);'}
@@ -147,6 +201,13 @@
 							class="silly-horror-btn px-2.5 py-1 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
 						>
 							{crtAudioEnabled ? 'TAPE AUDIO: ON' : 'TAPE AUDIO: OFF'}
+						</button>
+						<button
+							type="button"
+							onclick={triggerBroadcastAlert}
+							class="silly-horror-btn px-2.5 py-1 text-xs text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
+						>
+							ALERT TONE
 						</button>
 					{/if}
 					<button

@@ -59,7 +59,7 @@
 	}
 
 	.retro-marquee.silly-horror-marquee {
-		animation: marquee 16s steps(32, end) infinite;
+		animation: marquee 18s steps(14, end) infinite;
 	}
 
 	@keyframes marquee {

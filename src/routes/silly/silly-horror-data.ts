@@ -59,3 +59,32 @@ export function getHorrorPitchBend(stepIndex: number): number {
 	const safeIndex = Math.abs(Math.floor(stepIndex)) % PITCH_BEND_PATTERN.length;
 	return PITCH_BEND_PATTERN[safeIndex];
 }
+
+export type HorrorGlitchKind = 'tear' | 'sync' | 'dropout';
+
+export interface HorrorGlitchBurst {
+	kind: HorrorGlitchKind;
+	delayMs: number;
+	durationMs: number;
+}
+
+const GLITCH_BURST_PATTERN: readonly HorrorGlitchBurst[] = [
+	{ kind: 'tear', delayMs: 2300, durationMs: 120 },
+	{ kind: 'sync', delayMs: 4900, durationMs: 140 },
+	{ kind: 'dropout', delayMs: 2100, durationMs: 170 },
+	{ kind: 'tear', delayMs: 5800, durationMs: 95 },
+	{ kind: 'dropout', delayMs: 3200, durationMs: 190 },
+	{ kind: 'sync', delayMs: 2700, durationMs: 110 }
+] as const;
+
+export function getNextHorrorGlitchBurst(stepIndex: number): HorrorGlitchBurst {
+	const safeIndex = Math.abs(Math.floor(stepIndex)) % GLITCH_BURST_PATTERN.length;
+	return GLITCH_BURST_PATTERN[safeIndex];
+}
+
+// Fictional broadcast alert frequencies kept distinct from FCC EAS (853/960 Hz) and SAME FSK tones.
+export const HORROR_ALERT_CONFIG = {
+	burstCarrierHz: [440, 610, 370, 520, 395, 575] as const,
+	toneFrequenciesHz: [698, 748, 1047] as const,
+	toneSagHz: 18
+} as const;

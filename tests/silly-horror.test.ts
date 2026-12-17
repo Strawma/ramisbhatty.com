@@ -3,6 +3,8 @@ import {
 	formatHorrorTimestamp,
 	getHorrorClickMessage,
 	getHorrorPitchBend,
+	getNextHorrorGlitchBurst,
+	HORROR_ALERT_CONFIG,
 	HORROR_ARCHIVE_RECORDS,
 	nextHorrorClockDelta,
 	parseSillyHorrorPreference
@@ -52,5 +54,30 @@ describe('silly analogue-horror mode helpers', () => {
 		expect(bends.every((value) => value >= 0 && value <= 16383)).toBe(true);
 		expect(bends.some((value) => value < 5000)).toBe(true);
 		expect(new Set(bends).size).toBeGreaterThan(2);
+	});
+
+	it('schedules irregular glitch bursts across tear, sync, and dropout modes', () => {
+		const bursts = Array.from({ length: 6 }, (_, step) => getNextHorrorGlitchBurst(step));
+		expect(new Set(bursts.map((burst) => burst.kind))).toEqual(
+			new Set(['tear', 'sync', 'dropout'])
+		);
+		expect(new Set(bursts.map((burst) => burst.delayMs)).size).toBeGreaterThan(3);
+		expect(
+			bursts.every(
+				(burst) => burst.delayMs >= 2000 && burst.durationMs >= 80 && burst.durationMs <= 220
+			)
+		).toBe(true);
+		expect(getNextHorrorGlitchBurst(-2)).toEqual(getNextHorrorGlitchBurst(2));
+	});
+
+	it('uses fictional broadcast alert frequencies distinct from FCC EAS/SAME tones', () => {
+		const restricted = new Set([853, 960, 1562.5, 2083.3]);
+		const allFrequencies = [
+			...HORROR_ALERT_CONFIG.burstCarrierHz,
+			...HORROR_ALERT_CONFIG.toneFrequenciesHz
+		];
+		expect(allFrequencies.every((freq) => freq > 200 && freq < 4000)).toBe(true);
+		expect(allFrequencies.some((freq) => restricted.has(freq))).toBe(false);
+		expect(HORROR_ALERT_CONFIG.toneSagHz).toBeGreaterThan(0);
 	});
 });

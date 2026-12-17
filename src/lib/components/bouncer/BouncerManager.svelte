@@ -197,16 +197,23 @@
 			const r = getRadius(b);
 			let drawX = b.x;
 			let drawY = b.y;
-			if (choppy) {
-				drawX = Math.round(drawX);
-				drawY = Math.round(drawY);
-				if (!reduceMotion && (renderFrame + index * 3) % 7 === 0) {
-					drawX += (renderFrame + index) % 2 === 0 ? 7 : -6;
-				}
+			const isTearFrame = choppy && !reduceMotion && (renderFrame + index * 3) % 7 === 0;
+			if (choppy && !reduceMotion) {
+				drawX = Math.round(drawX / 10) * 10;
+				drawY = Math.round(drawY / 10) * 10;
 			}
 
 			if (b.image) {
-				ctx.drawImage(b.image, drawX - r, drawY - r, r * 2, r * 2);
+				if (isTearFrame && b.image.naturalWidth > 0 && b.image.naturalHeight > 0) {
+					const iw = b.image.naturalWidth;
+					const ih = b.image.naturalHeight;
+					const halfH = Math.floor(ih / 2);
+					const tearOffset = (renderFrame + index) % 2 === 0 ? 14 : -14;
+					ctx.drawImage(b.image, 0, 0, iw, halfH, drawX - r + tearOffset, drawY - r, r * 2, r);
+					ctx.drawImage(b.image, 0, halfH, iw, ih - halfH, drawX - r - tearOffset, drawY, r * 2, r);
+				} else {
+					ctx.drawImage(b.image, drawX - r, drawY - r, r * 2, r * 2);
+				}
 			} else if (b.color) {
 				ctx.beginPath();
 				ctx.arc(drawX, drawY, r, 0, Math.PI * 2);

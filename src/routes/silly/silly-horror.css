@@ -77,7 +77,7 @@
 	);
 	border-top: 1px solid rgba(255, 255, 255, 0.22);
 	border-bottom: 1px solid rgba(220, 38, 38, 0.35);
-	animation: silly-tracking-bar 7.5s steps(14, end) infinite;
+	animation: silly-tracking-bar 7.5s steps(1, end) infinite;
 }
 
 .silly-horror .silly-horror-panel {
@@ -123,9 +123,31 @@
 	animation: silly-media-jitter 5.2s steps(1, end) infinite;
 }
 
+.silly-horror {
+	overflow-x: clip;
+}
+
 .silly-horror .silly-glitch-shell {
 	overflow-x: clip;
-	animation: silly-tracking-glitch 6.4s steps(1, end) infinite;
+	animation: silly-tracking-glitch 7.2s steps(1, end) infinite;
+}
+
+.silly-horror[data-horror-glitch='tear'] .silly-glitch-shell {
+	transform: translateX(-14px) skewX(-2.5deg);
+	filter: contrast(2.35) brightness(1.2);
+}
+
+.silly-horror[data-horror-glitch='sync'] .silly-glitch-shell {
+	transform: translateY(10px) translateX(9px);
+	filter: contrast(2.7) brightness(0.65);
+}
+
+.silly-horror[data-horror-glitch='dropout'] .silly-glitch-shell {
+	filter: contrast(3) brightness(0.58) invert(0.1);
+}
+
+.silly-horror[data-horror-glitch='dropout'] .silly-crt-overlay::before {
+	opacity: 0.28;
 }
 
 .silly-horror .silly-channel-snap {
@@ -161,18 +183,22 @@
 		opacity: 0;
 	}
 	73% {
-		top: 6%;
-		opacity: 0.75;
+		top: 8%;
+		opacity: 0.85;
+	}
+	78% {
+		top: 31%;
+		opacity: 0.65;
 	}
 	84% {
-		top: 52%;
-		opacity: 0.55;
+		top: 64%;
+		opacity: 0.9;
 	}
-	95% {
-		top: 96%;
-		opacity: 0.75;
+	90% {
+		top: 89%;
+		opacity: 0.72;
 	}
-	96%,
+	95%,
 	100% {
 		top: 108%;
 		opacity: 0;
@@ -181,28 +207,19 @@
 
 @keyframes silly-tracking-glitch {
 	0%,
-	88%,
-	92%,
-	97%,
+	91%,
+	94%,
 	100% {
 		transform: translateX(0);
 		filter: none;
 	}
-	89% {
-		transform: translateX(-5px);
-		filter: contrast(1.35) brightness(0.88);
+	92% {
+		transform: translateX(-11px) skewX(-1.8deg);
+		filter: contrast(2.1) brightness(0.85);
 	}
-	90% {
-		transform: translateX(4px) skewX(-1.2deg);
-		filter: contrast(1.5) brightness(0.76);
-	}
-	91% {
-		transform: translateX(-2px);
-		filter: contrast(1.15);
-	}
-	95% {
-		transform: translateX(3px);
-		filter: brightness(0.84);
+	93% {
+		transform: translateX(8px);
+		filter: contrast(2.4) brightness(0.7);
 	}
 }
 
@@ -254,10 +271,10 @@
 		transform: translateX(0);
 	}
 	85% {
-		transform: translateX(-3px);
+		transform: translateX(-8px) skewX(-3deg);
 	}
 	86% {
-		transform: translateX(4px);
+		transform: translateX(11px);
 	}
 }
 
@@ -282,5 +299,10 @@
 	.silly-horror .silly-vhs-media,
 	.silly-horror .retro-marquee {
 		animation: none !important;
+	}
+
+	.silly-horror[data-horror-glitch] .silly-glitch-shell {
+		transform: none !important;
+		filter: none !important;
 	}
 }
