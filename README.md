@@ -267,6 +267,14 @@ Crawler discovery files are generated at `/sitemap.xml` and `/robots.txt`. The s
 published content and indexable public sections, while excluding drafts and utility routes carrying
 `noindex` metadata. The canonical production origin is configured in `src/lib/data/config.ts`.
 
+Main-site routes share `src/lib/seo.ts` and `PageMeta.svelte` for page titles, descriptions,
+Open Graph tags, Twitter cards, and `noindex` handling on draft previews, while the root layout
+emits normalized canonical URLs on non-error responses. Unmatched routes and thrown HTTP errors
+render `src/routes/+error.svelte` inside the shared `MainShell` with recovery links, `noindex,
+nofollow` metadata, and fixed-palette isolation for `/silly`, `/bookclub`, and `/streaming`. External
+links on the main site open in the same tab by default, carry `rel="external"` in route templates,
+and show a quiet on-screen `↗` indicator that is omitted in print.
+
 ### Building
 
 To create a production version of your app:

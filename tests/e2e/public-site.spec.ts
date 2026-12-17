@@ -5,27 +5,53 @@ interface RouteExpectation {
 	path: string;
 	heading: string;
 	title: RegExp;
+	ogType: 'website' | 'article';
+	socialTitle: string;
 }
 
 const mainRoutes: RouteExpectation[] = [
-	{ path: '/', heading: 'Ramis Bhatty', title: /^Ramis Bhatty$/ },
+	{
+		path: '/',
+		heading: 'Ramis Bhatty',
+		title: /^Ramis Bhatty$/,
+		ogType: 'website',
+		socialTitle: 'Ramis Bhatty'
+	},
 	{
 		path: '/work/cell-migration-segmentation',
 		heading: 'Comparing segmentation methods for cell migration',
-		title: /^Comparing segmentation methods for cell migration \| Ramis Bhatty$/
+		title: /^Comparing segmentation methods for cell migration \| Ramis Bhatty$/,
+		ogType: 'article',
+		socialTitle: 'Comparing segmentation methods for cell migration'
 	},
 	{
 		path: '/work/go2-lidar-perception',
 		heading: 'LiDAR perception for assistive robot dogs',
-		title: /^LiDAR perception for assistive robot dogs \| Ramis Bhatty$/
+		title: /^LiDAR perception for assistive robot dogs \| Ramis Bhatty$/,
+		ogType: 'article',
+		socialTitle: 'LiDAR perception for assistive robot dogs'
 	},
 	{
 		path: '/work/go2-lidar-perception/poster',
 		heading: 'Can LiDAR help a robot dog spot what moves?',
-		title: /^Can LiDAR help a robot dog spot what moves\? \| Ramis Bhatty$/
+		title: /^Can LiDAR help a robot dog spot what moves\? \| Ramis Bhatty$/,
+		ogType: 'article',
+		socialTitle: 'Can LiDAR help a robot dog spot what moves?'
 	},
-	{ path: '/education', heading: 'Education', title: /^Education \| Ramis Bhatty$/ },
-	{ path: '/cv', heading: 'Ramis Bhatty', title: /^Curriculum Vitae \| Ramis Bhatty$/ }
+	{
+		path: '/education',
+		heading: 'Education',
+		title: /^Education \| Ramis Bhatty$/,
+		ogType: 'website',
+		socialTitle: 'Education'
+	},
+	{
+		path: '/cv',
+		heading: 'Ramis Bhatty',
+		title: /^Curriculum Vitae \| Ramis Bhatty$/,
+		ogType: 'website',
+		socialTitle: 'Curriculum Vitae'
+	}
 ];
 
 const draftRoutes = ['/work/module-project-placeholder'];
@@ -50,6 +76,36 @@ for (const route of mainRoutes) {
 		await expect(page).toHaveTitle(route.title);
 		await expect(page.getByRole('heading', { level: 1, name: route.heading })).toBeVisible();
 		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S+/);
+		const description = await page.locator('meta[name="description"]').getAttribute('content');
+		expect(description).toBeTruthy();
+
+		const canonicalHref = `https://ramisbhatty.com${route.path}`;
+		await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonicalHref);
+
+		await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+			'content',
+			'Ramis Bhatty'
+		);
+		await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', route.ogType);
+		await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+			'content',
+			route.socialTitle
+		);
+		await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+			'content',
+			description!
+		);
+		await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonicalHref);
+		await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
+		await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+			'content',
+			route.socialTitle
+		);
+		await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute(
+			'content',
+			description!
+		);
 		await expect(page.locator('link[rel="icon"]')).toHaveCount(0);
 
 		const accessibility = await new AxeBuilder({ page }).analyze();
@@ -335,11 +391,17 @@ test('primary navigation marks the current route active', async ({ page }) => {
 	const navigation = page.getByRole('navigation', { name: 'Main navigation' });
 
 	await page.goto('/');
-	await expect(navigation.getByRole('link', { name: 'Home' })).toHaveClass(/font-semibold/);
+	const homeLink = navigation.getByRole('link', { name: 'Home' });
+	const cvLink = navigation.getByRole('link', { name: 'CV' });
+	await expect(homeLink).toHaveClass(/font-semibold/);
+	await expect(homeLink).toHaveAttribute('aria-current', 'page');
+	await expect(cvLink).not.toHaveAttribute('aria-current', 'page');
 
 	await page.goto('/cv');
-	await expect(navigation.getByRole('link', { name: 'CV' })).toHaveClass(/font-semibold/);
-	await expect(navigation.getByRole('link', { name: 'Home' })).not.toHaveClass(/font-semibold/);
+	await expect(cvLink).toHaveClass(/font-semibold/);
+	await expect(cvLink).toHaveAttribute('aria-current', 'page');
+	await expect(homeLink).not.toHaveClass(/font-semibold/);
+	await expect(homeLink).not.toHaveAttribute('aria-current', 'page');
 });
 
 test('education groups modules chronologically with averages, awards, and the latest year open', async ({
@@ -967,4 +1029,112 @@ test('unknown authored records return not found', async ({ request }) => {
 		const response = await request.get(path);
 		expect(response.status(), path).toBe(404);
 	}
+});
+
+test('custom 404 page renders recovery navigation, noindex metadata, and fixed-palette isolation', async ({
+	page
+}) => {
+	for (const path of ['/about', '/work/not-a-project']) {
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.setViewportSize({ width: 360, height: 740 });
+		const runtimeErrors = collectRuntimeErrors(page);
+		const response = await page.goto(path, { waitUntil: 'networkidle' });
+
+		expect(response?.status(), path).toBe(404);
+		await expect(page).toHaveTitle(/^Page not found \| Ramis Bhatty$/);
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+			'content',
+			'noindex, nofollow'
+		);
+		await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+		await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(1);
+		await expect(page.getByRole('contentinfo')).toHaveCount(1);
+		await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+
+		const main = page.locator('#main-content');
+		await expect(main.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+		await expect(main.getByRole('link', { name: 'CV' })).toHaveAttribute('href', '/cv');
+		await expect(main.getByRole('link', { name: 'Education' })).toHaveAttribute(
+			'href',
+			'/education'
+		);
+		await expect(main.getByRole('link', { name: 'Blog' })).toHaveCount(0);
+
+		const dimensions = await page.evaluate(() => ({
+			scrollWidth: document.documentElement.scrollWidth,
+			clientWidth: document.documentElement.clientWidth
+		}));
+		expect(dimensions.scrollWidth, path).toBeLessThanOrEqual(dimensions.clientWidth);
+
+		const lightAxe = await new AxeBuilder({ page }).analyze();
+		expect(lightAxe.violations, path).toEqual([]);
+
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await expect(page.locator('html')).toHaveClass(/dark/);
+		await page.evaluate(() =>
+			Promise.all(document.getAnimations().map((animation) => animation.finished))
+		);
+		const darkAxe = await new AxeBuilder({ page }).analyze();
+		expect(darkAxe.violations, path).toEqual([]);
+		expect(
+			runtimeErrors.filter(
+				(message) =>
+					message !==
+					'Failed to load resource: the server responded with a status of 404 (Not Found)'
+			),
+			path
+		).toEqual([]);
+	}
+
+	await page.emulateMedia({ colorScheme: 'dark' });
+	const silly404 = await page.goto('/silly/not-a-page', { waitUntil: 'networkidle' });
+	expect(silly404?.status()).toBe(404);
+	await expect(page.locator('html')).not.toHaveClass(/dark/);
+});
+
+test('footer contact links and main-site external link indicators work cleanly across screen and print', async ({
+	page
+}) => {
+	await page.goto('/');
+
+	const footer = page.getByRole('contentinfo');
+	await expect(footer.getByRole('link', { name: 'Email' })).toHaveAttribute(
+		'href',
+		'mailto:contact@ramisbhatty.com'
+	);
+	const footerGithub = footer.getByRole('link', { name: 'GitHub', exact: true });
+	const footerLinkedin = footer.getByRole('link', { name: 'LinkedIn', exact: true });
+	await expect(footerGithub).toHaveAttribute('rel', 'external');
+	await expect(footerGithub).not.toHaveAttribute('target', '_blank');
+	await expect(footerLinkedin).toHaveAttribute('rel', 'external');
+	await expect(footerLinkedin).not.toHaveAttribute('target', '_blank');
+	await expect(
+		footer.getByRole('link', { name: 'Visit the silly version of this site' })
+	).toHaveAttribute('href', '/silly');
+
+	const mainGithub = page
+		.locator('#main-content')
+		.getByRole('link', { name: 'GitHub', exact: true });
+	await expect(mainGithub).toHaveAttribute('rel', 'external');
+
+	const screenMarkers = await page.evaluate(() => {
+		const mainExt = document.querySelector('#main-content a[href^="https://"]');
+		const footerExt = document.querySelector('footer a[href^="https://"]');
+		const mainInternal = document.querySelector('#main-content a[href="/cv"]');
+		return {
+			mainExtAfter: mainExt ? getComputedStyle(mainExt, '::after').content : null,
+			footerExtAfter: footerExt ? getComputedStyle(footerExt, '::after').content : null,
+			mainInternalAfter: mainInternal ? getComputedStyle(mainInternal, '::after').content : null
+		};
+	});
+	expect(screenMarkers.mainExtAfter).toContain('↗');
+	expect(screenMarkers.footerExtAfter).toContain('↗');
+	expect(screenMarkers.mainInternalAfter).toBe('none');
+
+	await page.emulateMedia({ media: 'print' });
+	const printMarker = await page.evaluate(() => {
+		const mainExt = document.querySelector('#main-content a[href^="https://"]');
+		return mainExt ? getComputedStyle(mainExt, '::after').content : null;
+	});
+	expect(printMarker).toBe('none');
 });
