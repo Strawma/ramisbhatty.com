@@ -125,6 +125,17 @@ html.dark .chart-figure {
 	html.dark #main-content a:visited {
 		color: #a3a3a3;
 	}
+
+	/* Mark external links across main-site prose, headers, and footer without adding noise to screen readers. */
+	.main-site-shell a[href^='http://']::after,
+	.main-site-shell a[href^='https://']::after {
+		content: '↗' / '';
+		display: inline-block;
+		margin-left: 0.2em;
+		font-size: 0.78em;
+		line-height: 1;
+		text-decoration: none;
+	}
 }
 
 @media print {

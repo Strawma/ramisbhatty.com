@@ -1,10 +1,12 @@
-<!-- src/lib/components/prose/Nav.svelte -->
+<!-- src/routes/(main)/Nav.svelte -->
 <script lang="ts">
 	import ThemeToggle from '#lib/components/main/ThemeToggle.svelte';
 	import { hasPublishedBlogPosts } from '#lib/content.ts';
 	import { contact, nav } from '#lib/data/config.ts';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+
+	let { showThemeToggle = true }: { showThemeToggle?: boolean } = $props();
 
 	const links = [
 		{ label: 'CV', href: nav.cv },
@@ -35,22 +37,28 @@
 	<div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
 		<a
 			href={resolve(nav.home)}
-			class="transition-colors hover:text-neutral-600 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 dark:hover:text-neutral-300"
+			aria-current={isActive(nav.home) ? 'page' : undefined}
+			class="decoration-neutral-400 underline-offset-4 transition-colors hover:text-neutral-600 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 dark:decoration-neutral-500 dark:hover:text-neutral-300"
 			class:font-semibold={isActive(nav.home)}
+			class:underline={isActive(nav.home)}
 		>
 			Home
 		</a>
 		{#each links as link (link.href)}
 			<a
 				href={resolve(link.href)}
-				class="transition-colors hover:text-neutral-600 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 dark:hover:text-neutral-300"
+				aria-current={isActive(link.href) ? 'page' : undefined}
+				class="decoration-neutral-400 underline-offset-4 transition-colors hover:text-neutral-600 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 dark:decoration-neutral-500 dark:hover:text-neutral-300"
 				class:font-semibold={isActive(link.href)}
+				class:underline={isActive(link.href)}
 			>
 				{link.label}
 			</a>
 		{/each}
-		<span aria-hidden="true" class="hidden h-4 w-px bg-neutral-300 sm:block dark:bg-neutral-700"
-		></span>
-		<ThemeToggle />
+		{#if showThemeToggle}
+			<span aria-hidden="true" class="hidden h-4 w-px bg-neutral-300 sm:block dark:bg-neutral-700"
+			></span>
+			<ThemeToggle />
+		{/if}
 	</div>
 </nav>
