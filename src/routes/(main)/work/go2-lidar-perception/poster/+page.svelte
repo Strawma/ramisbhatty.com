@@ -1,15 +1,13 @@
 <script lang="ts">
 	import PageConnections from '#lib/components/main/PageConnections.svelte';
+	import PageMeta from '#lib/components/main/PageMeta.svelte';
 	import { pageContent } from '#lib/content.ts';
 
 	let { data } = $props();
 	const Content = pageContent['go2-poster'];
 </script>
 
-<svelte:head>
-	<title>{data.page.title} | Ramis Bhatty</title>
-	<meta name="description" content={data.page.description} />
-</svelte:head>
+<PageMeta title={data.page.title} description={data.page.description} type="article" />
 
 <article>
 	<p class="font-mono text-sm text-neutral-500 dark:text-neutral-400">

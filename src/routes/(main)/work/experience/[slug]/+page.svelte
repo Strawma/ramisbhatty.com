@@ -1,15 +1,19 @@
 <script lang="ts">
 	import PageConnections from '#lib/components/main/PageConnections.svelte';
+	import PageMeta from '#lib/components/main/PageMeta.svelte';
 	import { experienceContent } from '#lib/content.ts';
 
 	let { data } = $props();
 	let Content = $derived(experienceContent[data.experience.slug]);
 </script>
 
-<svelte:head>
-	<title>{data.experience.role}, {data.experience.organisation} | Ramis Bhatty</title>
-	<meta name="description" content={data.experience.summary} />
-</svelte:head>
+<PageMeta
+	title={`${data.experience.role}, ${data.experience.organisation}`}
+	description={data.experience.summary}
+	type="article"
+	updatedAt={data.experience.updatedAt}
+	robots={data.experience.status === 'draft' ? 'noindex, nofollow' : undefined}
+/>
 
 <article>
 	<header

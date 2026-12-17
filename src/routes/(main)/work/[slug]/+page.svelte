@@ -1,15 +1,20 @@
 <script lang="ts">
 	import PageConnections from '#lib/components/main/PageConnections.svelte';
+	import PageMeta from '#lib/components/main/PageMeta.svelte';
 	import { projectContent } from '#lib/content.ts';
 	import { resolve } from '$app/paths';
 	let { data } = $props();
 	let Content = $derived(projectContent[data.project.slug]);
 </script>
 
-<svelte:head>
-	<title>{data.project.title} | Ramis Bhatty</title>
-	<meta name="description" content={data.project.summary} />
-</svelte:head>
+<PageMeta
+	title={data.project.title}
+	description={data.project.summary}
+	type="article"
+	updatedAt={data.project.updatedAt}
+	tags={data.project.technologies}
+	robots={data.project.status === 'draft' ? 'noindex, nofollow' : undefined}
+/>
 
 <article>
 	<header

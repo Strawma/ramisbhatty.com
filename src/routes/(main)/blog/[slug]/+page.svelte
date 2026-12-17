@@ -1,16 +1,22 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import PageConnections from '#lib/components/main/PageConnections.svelte';
+	import PageMeta from '#lib/components/main/PageMeta.svelte';
 	import { blogContent, formatIsoDate } from '#lib/content.ts';
 
 	let { data } = $props();
 	let Content = $derived(blogContent[data.post.slug]);
 </script>
 
-<svelte:head>
-	<title>{data.post.title} | Ramis Bhatty</title>
-	<meta name="description" content={data.post.summary} />
-</svelte:head>
+<PageMeta
+	title={data.post.title}
+	description={data.post.summary}
+	type="article"
+	publishedAt={data.post.publishedAt}
+	updatedAt={data.post.updatedAt}
+	tags={data.post.topics}
+	robots={data.post.status === 'draft' ? 'noindex, nofollow' : undefined}
+/>
 
 <article>
 	<header

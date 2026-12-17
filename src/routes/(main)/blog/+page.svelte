@@ -1,18 +1,22 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import EntryList from '#lib/components/main/EntryList.svelte';
+	import PageMeta from '#lib/components/main/PageMeta.svelte';
 	import { formatIsoDate, pageContent } from '#lib/content.ts';
 
 	let { data } = $props();
 	const Content = pageContent.blog;
 </script>
 
+<PageMeta
+	title={data.page.title}
+	description={data.page.description}
+	type="website"
+	robots={!data.hasPublishedPosts ? 'noindex, follow' : undefined}
+/>
+
 <svelte:head>
-	<title>{data.page.title} | Ramis Bhatty</title>
-	<meta name="description" content={data.page.description} />
-	{#if !data.hasPublishedPosts}
-		<meta name="robots" content="noindex, follow" />
-	{:else}
+	{#if data.hasPublishedPosts}
 		<link
 			rel="alternate"
 			type="application/rss+xml"

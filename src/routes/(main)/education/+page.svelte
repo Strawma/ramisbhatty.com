@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import EntryList from '#lib/components/main/EntryList.svelte';
 	import ModuleMark from '#lib/components/main/ModuleMark.svelte';
+	import PageMeta from '#lib/components/main/PageMeta.svelte';
 	import {
 		pageContent,
 		pageIntroductions,
@@ -102,10 +103,7 @@
 	let moduleGroups = $derived(groupModules(data.modules, data.page.academicYears));
 </script>
 
-<svelte:head>
-	<title>{data.page.title} | Ramis Bhatty</title>
-	<meta name="description" content={data.page.description} />
-</svelte:head>
+<PageMeta title={data.page.title} description={data.page.description} type="website" />
 
 <p class="font-mono text-sm text-neutral-500 dark:text-neutral-400">{data.page.path}</p>
 <h1>{data.page.title}</h1>

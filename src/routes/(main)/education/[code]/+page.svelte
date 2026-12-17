@@ -1,16 +1,21 @@
 <script lang="ts">
 	import ModuleMark from '#lib/components/main/ModuleMark.svelte';
 	import PageConnections from '#lib/components/main/PageConnections.svelte';
+	import PageMeta from '#lib/components/main/PageMeta.svelte';
 	import { moduleContent } from '#lib/content.ts';
 	import { resolve } from '$app/paths';
 	let { data } = $props();
 	let Content = $derived(moduleContent[data.module.slug]);
 </script>
 
-<svelte:head>
-	<title>{data.module.code}: {data.module.title} | Ramis Bhatty</title>
-	<meta name="description" content={data.module.summary} />
-</svelte:head>
+<PageMeta
+	title={`${data.module.code}: ${data.module.title}`}
+	description={data.module.summary}
+	type="article"
+	updatedAt={data.module.updatedAt}
+	tags={[...data.module.skills, ...data.module.technologies]}
+	robots={data.module.status === 'draft' ? 'noindex, nofollow' : undefined}
+/>
 
 <article>
 	<header

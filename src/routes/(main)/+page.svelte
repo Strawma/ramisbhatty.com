@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageMeta from '#lib/components/main/PageMeta.svelte';
 	import { contact, nav } from '#lib/data/config.ts';
 	import { pageContent } from '#lib/content.ts';
 	import { resolve } from '$app/paths';
@@ -7,10 +8,7 @@
 	const Content = pageContent.home;
 </script>
 
-<svelte:head>
-	<title>Ramis Bhatty</title>
-	<meta name="description" content="The personal website of Ramis Bhatty: CV and projects." />
-</svelte:head>
+<PageMeta title={data.page.title} description={data.page.description} type="website" />
 
 <header
 	class="not-prose border-b border-neutral-300 pb-10 text-neutral-900 dark:border-neutral-800 dark:text-neutral-100"
