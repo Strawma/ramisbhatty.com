@@ -322,7 +322,7 @@
 	aria-busy={isLoading}
 >
 	<p class="mb-2 text-sm font-bold drop-shadow-md {horror ? 'text-red-400' : 'text-yellow-300'}">
-		{horror ? '▓ TAPE DECK [SP] ▓' : '♫ MIDI MUSIC ♫'}
+		{horror ? '▓ TAPE DECK ▓' : '♫ MIDI MUSIC ♫'}
 	</p>
 	<p class="sr-only" role="status" aria-live="polite">
 		{isLoading ? 'Loading MIDI music' : isPlaying ? 'MIDI music playing' : 'MIDI music paused'}
