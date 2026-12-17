@@ -731,6 +731,11 @@ test('the silly analogue-horror dark mode persists separately, works under reduc
 	await expect(html).not.toHaveClass(/dark/);
 	expect(await page.evaluate(() => localStorage.getItem('theme'))).toBeNull();
 	expect(await page.evaluate(() => localStorage.getItem('silly-horror-mode'))).toBe('1');
+	await expect(page.locator('.silly-glitch-shell')).toHaveCSS('animation-name', 'none');
+	await expect(page.getByRole('button', { name: 'DO NOT PRESS' })).toHaveCSS(
+		'transition-duration',
+		'0s'
+	);
 
 	await page.getByRole('button', { name: 'DO NOT PRESS' }).click();
 	await expect(page.getByText('It heard that.')).toBeVisible();
@@ -754,8 +759,9 @@ test('the silly analogue-horror dark mode persists separately, works under reduc
 
 	await page.getByRole('link', { name: '> About Me' }).click();
 	await page.waitForURL('**/silly/who-is-ramis-bhatty');
-	await expect(main).toHaveAttribute('data-silly-mode', 'horror');
-	await expect(page.getByText('CASE FILE 04 // SIGNAL RECOVERED')).toBeVisible();
+	await expect(main).not.toHaveClass(/silly-horror/);
+	await expect(page.getByText('THE DEFINITIVE RECORD')).toBeVisible();
+	await expect(page.getByText('CASE FILE 04 // SIGNAL RECOVERED')).toHaveCount(0);
 	await expect(html).not.toHaveClass(/dark/);
 
 	const bioDimensions = await page.evaluate(() => ({
@@ -766,7 +772,10 @@ test('the silly analogue-horror dark mode persists separately, works under reduc
 	const bioAxe = await new AxeBuilder({ page }).disableRules(['color-contrast']).analyze();
 	expect(bioAxe.violations).toEqual([]);
 
-	await page.getByRole('link', { name: 'Suspiciously normal website' }).click();
+	await page.getByRole('link', { name: '← Silly homepage' }).click();
+	await page.waitForURL('**/silly');
+	await expect(main).toHaveAttribute('data-silly-mode', 'horror');
+	await page.getByRole('link', { name: '> Home' }).click();
 	await page.waitForURL(`${new URL(page.url()).origin}/`);
 	await expect(html).not.toHaveClass(/dark/);
 

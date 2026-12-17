@@ -3,16 +3,23 @@ export interface CrtAudioController {
 	stop: () => void;
 }
 
+const HISS_GAIN_STEPS = [0.015, 0.017, 0.013, 0.016, 0.004, 0.018, 0.014, 0.016] as const;
+
 export function createCrtAudioController(): CrtAudioController {
 	let context: AudioContext | null = null;
 	let masterGain: GainNode | null = null;
 	let stopNodes: (() => void) | null = null;
+	let flutterTimer: number | undefined;
 
 	function stop() {
 		const cleanup = stopNodes;
 		const activeContext = context;
 		const gain = masterGain;
 
+		if (flutterTimer !== undefined) {
+			clearInterval(flutterTimer);
+			flutterTimer = undefined;
+		}
 		stopNodes = null;
 		context = null;
 		masterGain = null;
@@ -56,7 +63,7 @@ export function createCrtAudioController(): CrtAudioController {
 
 			const master = audioContext.createGain();
 			master.gain.setValueAtTime(0, audioContext.currentTime);
-			master.gain.linearRampToValueAtTime(1, audioContext.currentTime + 0.15);
+			master.gain.linearRampToValueAtTime(1, audioContext.currentTime + 0.02);
 			master.connect(audioContext.destination);
 
 			// Mains CRT hum (58 Hz + faint 116 Hz harmonic) softly low-passed.
@@ -81,12 +88,16 @@ export function createCrtAudioController(): CrtAudioController {
 			humHarmonic.connect(harmonicGain);
 			harmonicGain.connect(lowPass);
 
-			// Gentle tape hiss modulated by a slow flutter LFO.
+			// Tape hiss with sparse magnetic crackle impulses and stepped dropout modulation.
 			const sampleCount = audioContext.sampleRate * 2;
 			const noiseBuffer = audioContext.createBuffer(1, sampleCount, audioContext.sampleRate);
 			const samples = noiseBuffer.getChannelData(0);
 			for (let index = 0; index < sampleCount; index += 1) {
-				samples[index] = Math.random() * 2 - 1;
+				let sample = (Math.random() * 2 - 1) * 0.45;
+				if (Math.random() < 0.0012) {
+					sample = Math.random() < 0.5 ? 0.95 : -0.95;
+				}
+				samples[index] = sample;
 			}
 
 			const noiseSource = audioContext.createBufferSource();
@@ -99,15 +110,17 @@ export function createCrtAudioController(): CrtAudioController {
 			bandPass.Q.value = 0.9;
 
 			const hissGain = audioContext.createGain();
-			hissGain.gain.value = 0.015;
+			hissGain.gain.setValueAtTime(HISS_GAIN_STEPS[0], audioContext.currentTime);
 
-			const flutterLfo = audioContext.createOscillator();
-			flutterLfo.type = 'sine';
-			flutterLfo.frequency.value = 0.35;
-			const flutterDepth = audioContext.createGain();
-			flutterDepth.gain.value = 0.004;
-			flutterLfo.connect(flutterDepth);
-			flutterDepth.connect(hissGain.gain);
+			let stepIndex = 0;
+			flutterTimer = window.setInterval(() => {
+				stepIndex = (stepIndex + 1) % HISS_GAIN_STEPS.length;
+				try {
+					hissGain.gain.setValueAtTime(HISS_GAIN_STEPS[stepIndex], audioContext.currentTime);
+				} catch {
+					// Ignore gain updates during teardown.
+				}
+			}, 320);
 
 			noiseSource.connect(bandPass);
 			bandPass.connect(hissGain);
@@ -116,7 +129,6 @@ export function createCrtAudioController(): CrtAudioController {
 			humFundamental.start();
 			humHarmonic.start();
 			noiseSource.start();
-			flutterLfo.start();
 
 			context = audioContext;
 			masterGain = master;
@@ -124,7 +136,6 @@ export function createCrtAudioController(): CrtAudioController {
 				humFundamental.stop();
 				humHarmonic.stop();
 				noiseSource.stop();
-				flutterLfo.stop();
 			};
 			return true;
 		} catch {

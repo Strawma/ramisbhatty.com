@@ -10,11 +10,15 @@
 		fps = 60,
 		speedMultiplier = 1,
 		canvasFilter = '',
+		pixelated = false,
+		choppy = false,
 		children
 	}: {
 		fps?: number;
 		speedMultiplier?: number;
 		canvasFilter?: string;
+		pixelated?: boolean;
+		choppy?: boolean;
 		children?: Snippet;
 	} = $props();
 
@@ -179,19 +183,33 @@
 
 	// ── Rendering ────────────────────────────────────────
 
-	function render(ctx: CanvasRenderingContext2D) {
-		ctx.clearRect(0, 0, viewportWidth, viewportHeight);
+	let renderFrame = 0;
 
-		for (const b of bouncers) {
+	function render(ctx: CanvasRenderingContext2D, reduceMotion: boolean) {
+		ctx.clearRect(0, 0, viewportWidth, viewportHeight);
+		ctx.imageSmoothingEnabled = !pixelated;
+		renderFrame += 1;
+
+		for (let index = 0; index < bouncers.length; index += 1) {
+			const b = bouncers[index];
 			if (!b.initialized) continue;
 
 			const r = getRadius(b);
+			let drawX = b.x;
+			let drawY = b.y;
+			if (choppy) {
+				drawX = Math.round(drawX);
+				drawY = Math.round(drawY);
+				if (!reduceMotion && (renderFrame + index * 3) % 7 === 0) {
+					drawX += (renderFrame + index) % 2 === 0 ? 7 : -6;
+				}
+			}
 
 			if (b.image) {
-				ctx.drawImage(b.image, b.x - r, b.y - r, r * 2, r * 2);
+				ctx.drawImage(b.image, drawX - r, drawY - r, r * 2, r * 2);
 			} else if (b.color) {
 				ctx.beginPath();
-				ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
+				ctx.arc(drawX, drawY, r, 0, Math.PI * 2);
 				ctx.fillStyle = b.color;
 				ctx.fill();
 			}
@@ -216,16 +234,19 @@
 
 		let animFrame: number;
 		let lastTime = 0;
-		const frameInterval = 1000 / fps;
+		let frameStep = 0;
 
 		function loop(timestamp: number) {
 			animFrame = requestAnimationFrame(loop);
+			const frameInterval = 1000 / Math.max(1, fps);
 			// requestAnimationFrame follows the display refresh rate; this interval keeps the simulation
 			// deliberately cheap and preserves the intentionally choppy retro effect.
 			if (timestamp - lastTime < frameInterval) return;
 			lastTime = timestamp;
-			if (!motionPreference.matches) updatePhysics();
-			render(ctx);
+			frameStep += 1;
+			const holdFrame = choppy && (frameStep % 4 === 0 || frameStep % 7 === 0);
+			if (!motionPreference.matches && !holdFrame) updatePhysics();
+			render(ctx, motionPreference.matches);
 		}
 
 		animFrame = requestAnimationFrame(loop);
@@ -242,6 +263,7 @@
 	bind:this={canvas}
 	class="pointer-events-none fixed inset-0 z-10"
 	style:filter={canvasFilter || undefined}
+	style:image-rendering={pixelated ? 'pixelated' : undefined}
 	aria-hidden="true"
 ></canvas>
 

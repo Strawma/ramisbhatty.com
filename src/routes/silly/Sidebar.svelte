@@ -2,7 +2,11 @@
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import MidiPlayer from './MidiPlayer.svelte';
-	import { formatHorrorTimestamp, getHorrorClickMessage } from './silly-horror-data';
+	import {
+		formatHorrorTimestamp,
+		getHorrorClickMessage,
+		nextHorrorClockDelta
+	} from './silly-horror-data';
 	import { nav } from '#lib/data/config.ts';
 	import { resolve } from '$app/paths';
 
@@ -40,9 +44,11 @@
 		const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 		if (motionPreference.matches) return;
 
+		let stepIndex = 0;
 		const interval = window.setInterval(() => {
-			horrorTick += 1;
-		}, 1000);
+			horrorTick += nextHorrorClockDelta(stepIndex);
+			stepIndex += 1;
+		}, 900);
 
 		return () => clearInterval(interval);
 	});
@@ -103,7 +109,10 @@
 			{horror ? 'DO NOT PRESS' : 'CLICK ME!'}
 		</button>
 		{#if clicks > 0}
-			<p class="mt-2 text-sm {horror ? 'text-red-400' : 'text-yellow-300'}" in:fade>
+			<p
+				class="mt-2 text-sm {horror ? 'text-red-400' : 'text-yellow-300'}"
+				in:fade={{ duration: horror ? 0 : 250 }}
+			>
 				{horror ? getHorrorClickMessage(clicks) : `Clicks: ${clicks}`}
 			</p>
 		{/if}

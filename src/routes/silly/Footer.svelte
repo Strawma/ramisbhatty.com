@@ -32,7 +32,11 @@
 			? 'silly-horror-panel text-red-400'
 			: 'retro-panel bg-yellow-400'}"
 	>
-		<p class="animate-pulse text-2xl font-bold motion-reduce:animate-none">
+		<p
+			class="text-2xl font-bold motion-reduce:animate-none {horror
+				? 'silly-hard-blink'
+				: 'animate-pulse'}"
+		>
 			{horror ? '!!! DO NOT TURN OFF YOUR MONITOR !!!' : '!!! SITE UNDER CONSTRUCTION !!!'}
 		</p>
 	</div>

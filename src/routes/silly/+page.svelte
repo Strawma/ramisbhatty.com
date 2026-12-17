@@ -31,6 +31,29 @@
 
 	const crtAudio = createCrtAudioController();
 	let crtAudioEnabled = $state(false);
+	let channelSnapping = $state(false);
+	let channelSnapTimer: number | undefined;
+
+	function triggerChannelSnap() {
+		if (typeof window === 'undefined') return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (channelSnapTimer) window.clearTimeout(channelSnapTimer);
+		channelSnapping = true;
+		channelSnapTimer = window.setTimeout(() => {
+			channelSnapping = false;
+			channelSnapTimer = undefined;
+		}, 280);
+	}
+
+	function handleHorrorToggle() {
+		const enteringHorror = !sillyTheme.isHorror;
+		sillyTheme.toggle();
+		if (enteringHorror) {
+			triggerChannelSnap();
+		} else {
+			channelSnapping = false;
+		}
+	}
 
 	async function toggleCrtAudio() {
 		if (crtAudioEnabled) {
@@ -51,6 +74,7 @@
 		window.addEventListener('storage', handleStorage);
 		return () => {
 			window.removeEventListener('storage', handleStorage);
+			if (channelSnapTimer) window.clearTimeout(channelSnapTimer);
 			crtAudio.stop();
 		};
 	});
@@ -73,10 +97,12 @@
 </svelte:head>
 
 <BouncerManager
-	fps={8}
-	speedMultiplier={sillyTheme.isHorror ? 0.22 : 1}
+	fps={sillyTheme.isHorror ? 3 : 8}
+	speedMultiplier={sillyTheme.isHorror ? 0.55 : 1}
+	pixelated={sillyTheme.isHorror}
+	choppy={sillyTheme.isHorror}
 	canvasFilter={sillyTheme.isHorror
-		? 'grayscale(1) contrast(2.2) brightness(0.65) opacity(0.55)'
+		? 'grayscale(1) contrast(2.8) brightness(0.58) opacity(0.62)'
 		: ''}
 >
 	{#each bouncerConfigs as config, i (i)}
@@ -88,10 +114,11 @@
 		class:text-black={!sillyTheme.isHorror}
 		class:text-zinc-200={sillyTheme.isHorror}
 		class:silly-horror={sillyTheme.isHorror}
+		class:silly-horror-backdrop={sillyTheme.isHorror}
 		data-silly-mode={sillyTheme.isHorror ? 'horror' : 'normal'}
-		style="color-scheme: light; background: {sillyTheme.isHorror
-			? 'radial-gradient(circle at top, #1b0508 0%, #050506 70%)'
-			: 'linear-gradient(45deg, #ff00ff 0%, #00ff00 25%, #ff0000 50%, #00ffff 75%, #ffff00 100%)'};"
+		style={sillyTheme.isHorror
+			? 'color-scheme: light;'
+			: 'color-scheme: light; background: linear-gradient(45deg, #ff00ff 0%, #00ff00 25%, #ff0000 50%, #00ffff 75%, #ffff00 100%);'}
 	>
 		{#if sillyTheme.isHorror}
 			<div class="silly-crt-overlay" aria-hidden="true"></div>
@@ -101,10 +128,13 @@
 			class="relative z-20 mx-auto flex min-h-screen max-w-3xl flex-col px-8 {sillyTheme.isHorror
 				? 'silly-glitch-shell bg-[#0b0b0d]'
 				: 'bg-[#c0c0c0]'}"
+			class:silly-channel-snap={sillyTheme.isHorror && channelSnapping}
 		>
 			<div class="flex flex-wrap items-center justify-between gap-2 py-3 text-xs">
 				{#if sillyTheme.isHorror}
-					<span class="font-mono tracking-wider text-red-400">● REC · CH-04 · SP</span>
+					<span class="font-mono tracking-wider text-red-400">
+						<span class="silly-hard-blink" aria-hidden="true">●</span> REC · CH-04 · SP
+					</span>
 				{:else}
 					<span class="font-bold text-neutral-800">CH-04 // RETRO MODE</span>
 				{/if}
@@ -122,7 +152,7 @@
 					<button
 						type="button"
 						aria-pressed={sillyTheme.isHorror}
-						onclick={() => sillyTheme.toggle()}
+						onclick={handleHorrorToggle}
 						class="px-2.5 py-1 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 {sillyTheme.isHorror
 							? 'silly-horror-btn focus-visible:outline-red-400'
 							: 'retro-btn text-black focus-visible:outline-black'}"

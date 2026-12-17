@@ -66,6 +66,11 @@
 	>
 		{#if horror}
 			<p class="min-h-23 text-xs italic">"{HORROR_ARCHIVE_RECORDS[horrorIndex]}"</p>
+			<p class="mt-2 font-mono text-[11px] tracking-wider text-red-400">
+				RECORD {String(horrorIndex + 1).padStart(2, '0')}/{String(
+					HORROR_ARCHIVE_RECORDS.length
+				).padStart(2, '0')}
+			</p>
 		{:else if isLoading}
 			<p class="text-ls min-h-23 animate-pulse italic">Loading fact from the World Wide Web...</p>
 		{:else}

@@ -18,9 +18,13 @@
 				? 'Emergency broadcast channel 04. Do not look away. Remain indoors.'
 				: 'Welcome to my awesome homepage'}
 		>
-			<span class="retro-marquee block text-2xl font-bold whitespace-nowrap">
+			<span
+				class="retro-marquee block text-2xl font-bold whitespace-nowrap {horror
+					? 'silly-horror-marquee'
+					: ''}"
+			>
 				{horror
-					? '*** EMERGENCY BROADCAST CH-04 — DO NOT LOOK AWAY — REMAIN INDOORS — SIGNAL DEGRADED ***'
+					? '*** EMERGENCY BROADCAST CH-04 -- DO NOT LOOK AWAY -- REMAIN INDOORS -- SIGNAL DEGRADED ***'
 					: '*** WELCOME TO MY AWESOME HOMEPAGE ***'}
 			</span>
 		</div>
@@ -29,9 +33,9 @@
 	<!-- Visitor counter -->
 	<div class="mb-4 p-2 text-center {horror ? 'silly-horror-panel' : 'retro-panel bg-white'}">
 		<span
-			class="mr-2 inline-block h-4 w-4 animate-pulse motion-reduce:animate-none {horror
-				? 'bg-red-700'
-				: 'bg-red-500'}"
+			class="mr-2 inline-block h-4 w-4 motion-reduce:animate-none {horror
+				? 'silly-hard-blink bg-red-700'
+				: 'animate-pulse bg-red-500'}"
 		></span>
 		<span class="font-bold {horror ? 'text-red-400' : 'text-red-600'}">
 			{horror ? 'REMAINING WITNESSES:' : 'TOTALLY REAL VISITOR NUMBER:'}
@@ -42,9 +46,9 @@
 			{horror ? '000,001' : visitorCount.toLocaleString()}
 		</span>
 		<span
-			class="ml-2 inline-block h-4 w-4 animate-pulse motion-reduce:animate-none {horror
-				? 'bg-red-700'
-				: 'bg-red-500'}"
+			class="ml-2 inline-block h-4 w-4 motion-reduce:animate-none {horror
+				? 'silly-hard-blink bg-red-700'
+				: 'animate-pulse bg-red-500'}"
 		></span>
 	</div>
 </header>
@@ -52,6 +56,10 @@
 <style>
 	.retro-marquee {
 		animation: marquee 12s linear infinite;
+	}
+
+	.retro-marquee.silly-horror-marquee {
+		animation: marquee 16s steps(32, end) infinite;
 	}
 
 	@keyframes marquee {

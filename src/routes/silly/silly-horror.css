@@ -1,17 +1,83 @@
+.silly-horror,
+.silly-horror * {
+	transition: none !important;
+}
+
+.silly-horror-backdrop {
+	background-color: #050506;
+	background-image:
+		repeating-linear-gradient(
+			to bottom,
+			rgba(27, 5, 8, 0.72) 0px,
+			rgba(27, 5, 8, 0.72) 3px,
+			rgba(5, 5, 6, 0.96) 3px,
+			rgba(5, 5, 6, 0.96) 6px
+		),
+		repeating-linear-gradient(
+			to right,
+			rgba(255, 255, 255, 0.015) 0px,
+			rgba(255, 255, 255, 0.015) 2px,
+			rgba(0, 0, 0, 0.25) 2px,
+			rgba(0, 0, 0, 0.25) 4px
+		);
+}
+
 .silly-horror .silly-crt-overlay {
 	position: fixed;
 	inset: 0;
 	z-index: 40;
+	overflow: hidden;
 	pointer-events: none;
 	background:
 		repeating-linear-gradient(
 			to bottom,
 			rgba(255, 255, 255, 0) 0px,
-			rgba(255, 255, 255, 0) 2px,
-			rgba(0, 0, 0, 0.36) 2px,
-			rgba(0, 0, 0, 0.36) 4px
+			rgba(255, 255, 255, 0) 3px,
+			rgba(0, 0, 0, 0.44) 3px,
+			rgba(0, 0, 0, 0.44) 6px
 		),
-		radial-gradient(circle at center, transparent 52%, rgba(0, 0, 0, 0.72) 100%);
+		repeating-linear-gradient(
+			to right,
+			rgba(220, 38, 38, 0.025) 0px,
+			rgba(220, 38, 38, 0.025) 1px,
+			rgba(163, 230, 53, 0.015) 1px,
+			rgba(163, 230, 53, 0.015) 2px,
+			transparent 2px,
+			transparent 4px
+		),
+		radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.78) 100%);
+}
+
+.silly-horror .silly-crt-overlay::before {
+	content: '';
+	position: absolute;
+	inset: -64px;
+	opacity: 0.09;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-size: 96px 96px;
+	animation: silly-static-snow 0.9s steps(1, end) infinite;
+}
+
+.silly-horror .silly-crt-overlay::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -32px;
+	height: 18px;
+	opacity: 0;
+	background: repeating-linear-gradient(
+		to right,
+		rgba(244, 244, 245, 0.24) 0px,
+		rgba(244, 244, 245, 0.24) 6px,
+		rgba(220, 38, 38, 0.2) 6px,
+		rgba(220, 38, 38, 0.2) 10px,
+		rgba(0, 0, 0, 0.65) 10px,
+		rgba(0, 0, 0, 0.65) 18px
+	);
+	border-top: 1px solid rgba(255, 255, 255, 0.22);
+	border-bottom: 1px solid rgba(220, 38, 38, 0.35);
+	animation: silly-tracking-bar 7.5s steps(14, end) infinite;
 }
 
 .silly-horror .silly-horror-panel {
@@ -24,14 +90,15 @@
 .silly-horror .silly-horror-btn {
 	cursor: pointer;
 	border: 2px solid #7f1d1d;
-	background-image: linear-gradient(to bottom, #27272a, #09090b);
+	background-color: #121215;
 	color: #f4f4f5;
 	font-weight: 700;
 	box-shadow: 2px 2px 0 #000;
 }
 
 .silly-horror .silly-horror-btn:hover {
-	background-image: linear-gradient(to bottom, #3f3f46, #18181b);
+	background-color: #27090d;
+	border-color: #b91c1c;
 }
 
 .silly-horror .silly-horror-btn:active {
@@ -45,42 +112,175 @@
 
 .silly-horror .silly-phosphor-text {
 	text-shadow:
-		-1px 0 0 rgba(220, 38, 38, 0.7),
-		1px 0 0 rgba(163, 230, 53, 0.35);
+		-2px 0 0 rgba(220, 38, 38, 0.78),
+		2px 0 0 rgba(163, 230, 53, 0.35);
+	animation: silly-phosphor-shift 4.8s steps(1, end) infinite;
 }
 
 .silly-horror .silly-vhs-media {
+	image-rendering: pixelated;
 	filter: grayscale(1) contrast(1.9) brightness(0.72);
+	animation: silly-media-jitter 5.2s steps(1, end) infinite;
 }
 
 .silly-horror .silly-glitch-shell {
 	overflow-x: clip;
-	animation: silly-tracking-glitch 9s infinite;
+	animation: silly-tracking-glitch 6.4s steps(1, end) infinite;
+}
+
+.silly-horror .silly-channel-snap {
+	animation: silly-channel-snap 260ms steps(1, end) 1;
+}
+
+.silly-horror .silly-hard-blink {
+	animation: silly-hard-blink 1.4s steps(1, end) infinite;
+}
+
+@keyframes silly-static-snow {
+	0% {
+		transform: translate(0, 0);
+	}
+	20% {
+		transform: translate(19px, -23px);
+	}
+	40% {
+		transform: translate(-31px, 14px);
+	}
+	60% {
+		transform: translate(27px, 29px);
+	}
+	80% {
+		transform: translate(-17px, -19px);
+	}
+}
+
+@keyframes silly-tracking-bar {
+	0%,
+	72% {
+		top: -32px;
+		opacity: 0;
+	}
+	73% {
+		top: 6%;
+		opacity: 0.75;
+	}
+	84% {
+		top: 52%;
+		opacity: 0.55;
+	}
+	95% {
+		top: 96%;
+		opacity: 0.75;
+	}
+	96%,
+	100% {
+		top: 108%;
+		opacity: 0;
+	}
 }
 
 @keyframes silly-tracking-glitch {
 	0%,
+	88%,
 	92%,
+	97%,
 	100% {
 		transform: translateX(0);
 		filter: none;
 	}
-	93% {
-		transform: translateX(-3px) skewX(-0.6deg);
-		filter: contrast(1.25);
+	89% {
+		transform: translateX(-5px);
+		filter: contrast(1.35) brightness(0.88);
 	}
-	94% {
-		transform: translateX(3px) skewX(0.4deg);
-		filter: brightness(0.82);
+	90% {
+		transform: translateX(4px) skewX(-1.2deg);
+		filter: contrast(1.5) brightness(0.76);
+	}
+	91% {
+		transform: translateX(-2px);
+		filter: contrast(1.15);
 	}
 	95% {
-		transform: translateX(0);
+		transform: translateX(3px);
+		filter: brightness(0.84);
+	}
+}
+
+@keyframes silly-channel-snap {
+	0% {
+		transform: translateY(-6px) skewX(1.5deg);
+		filter: brightness(2.1) contrast(1.9);
+	}
+	35% {
+		transform: translateY(4px) translateX(-4px);
+		filter: brightness(0.45) contrast(1.6);
+	}
+	70% {
+		transform: translateX(3px);
+		filter: brightness(1.3) contrast(1.25);
+	}
+	100% {
+		transform: none;
 		filter: none;
 	}
 }
 
+@keyframes silly-phosphor-shift {
+	0%,
+	86%,
+	91%,
+	100% {
+		text-shadow:
+			-2px 0 0 rgba(220, 38, 38, 0.78),
+			2px 0 0 rgba(163, 230, 53, 0.35);
+	}
+	87% {
+		text-shadow:
+			-4px 0 0 rgba(220, 38, 38, 0.9),
+			4px 0 0 rgba(163, 230, 53, 0.5);
+	}
+	89% {
+		text-shadow:
+			3px 0 0 rgba(220, 38, 38, 0.85),
+			-2px 0 0 rgba(244, 244, 245, 0.4);
+	}
+}
+
+@keyframes silly-media-jitter {
+	0%,
+	84%,
+	88%,
+	100% {
+		transform: translateX(0);
+	}
+	85% {
+		transform: translateX(-3px);
+	}
+	86% {
+		transform: translateX(4px);
+	}
+}
+
+@keyframes silly-hard-blink {
+	0%,
+	49% {
+		opacity: 1;
+	}
+	50%,
+	100% {
+		opacity: 0.15;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
-	.silly-horror .silly-glitch-shell {
-		animation: none;
+	.silly-horror .silly-glitch-shell,
+	.silly-horror .silly-crt-overlay::before,
+	.silly-horror .silly-crt-overlay::after,
+	.silly-horror .silly-channel-snap,
+	.silly-horror .silly-phosphor-text,
+	.silly-horror .silly-hard-blink,
+	.silly-horror .silly-vhs-media,
+	.silly-horror .retro-marquee {
+		animation: none !important;
 	}
 }

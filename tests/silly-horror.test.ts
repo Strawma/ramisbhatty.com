@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
 	formatHorrorTimestamp,
 	getHorrorClickMessage,
+	getHorrorPitchBend,
 	HORROR_ARCHIVE_RECORDS,
+	nextHorrorClockDelta,
 	parseSillyHorrorPreference
 } from '../src/routes/silly/silly-horror-data';
 
@@ -35,5 +37,20 @@ describe('silly analogue-horror mode helpers', () => {
 	it('provides non-empty emergency archive records', () => {
 		expect(HORROR_ARCHIVE_RECORDS.length).toBeGreaterThanOrEqual(5);
 		expect(HORROR_ARCHIVE_RECORDS.every((record) => record.trim().length > 0)).toBe(true);
+	});
+
+	it('steps the countdown clock with occasional freezes and catch-up jumps', () => {
+		const deltas = Array.from({ length: 12 }, (_, step) => nextHorrorClockDelta(step));
+		expect(deltas).toContain(0);
+		expect(deltas.some((delta) => delta > 1)).toBe(true);
+		expect(deltas.reduce((sum, delta) => sum + delta, 0)).toBeGreaterThan(0);
+		expect(nextHorrorClockDelta(-3)).toBe(nextHorrorClockDelta(3));
+	});
+
+	it('produces 14-bit stepped pitch-bend values with abrupt tape-drag dips', () => {
+		const bends = Array.from({ length: 16 }, (_, step) => getHorrorPitchBend(step));
+		expect(bends.every((value) => value >= 0 && value <= 16383)).toBe(true);
+		expect(bends.some((value) => value < 5000)).toBe(true);
+		expect(new Set(bends).size).toBeGreaterThan(2);
 	});
 });

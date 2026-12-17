@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { getHorrorPitchBend } from './silly-horror-data';
+
 	// MIDI is loaded lazily because the audio library and files are only useful after user input.
 	let {
 		midiFiles,
@@ -39,7 +41,7 @@
 	let wobbleInterval: number | undefined;
 	let baseTempo = 120;
 	let baseTempoEvents: { event: MidiEvent; tempo: number }[] = [];
-	let wobblePhase = 0;
+	let wobbleStep = 0;
 
 	const midiList = $derived(
 		Object.entries(midiFiles).map(([path, url]) => ({
@@ -88,11 +90,12 @@
 
 		stopWobble(s);
 		if (enabled) {
-			sendPitchBendAllChannels(s, 5200);
+			wobbleStep = 0;
+			sendPitchBendAllChannels(s, getHorrorPitchBend(wobbleStep));
 			wobbleInterval = window.setInterval(() => {
-				wobblePhase += 0.45;
-				sendPitchBendAllChannels(s, 5200 + Math.sin(wobblePhase) * 420);
-			}, 250);
+				wobbleStep += 1;
+				sendPitchBendAllChannels(s, getHorrorPitchBend(wobbleStep));
+			}, 280);
 		}
 	}
 

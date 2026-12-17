@@ -41,3 +41,21 @@ export function formatHorrorTimestamp(elapsedSeconds: number): string {
 	const seconds = padTwo(date.getUTCSeconds());
 	return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
+
+// Freeze on occasional beats and jump forward to simulate an unstable VHS timecode counter.
+const CLOCK_DELTA_PATTERN = [1, 1, 0, 2, 1, 0, 0, 3, 1, 1, 0, 2] as const;
+
+export function nextHorrorClockDelta(stepIndex: number): number {
+	const safeIndex = Math.abs(Math.floor(stepIndex)) % CLOCK_DELTA_PATTERN.length;
+	return CLOCK_DELTA_PATTERN[safeIndex];
+}
+
+// Abruptly sag and snap back on capstan drag beats rather than drifting smoothly.
+const PITCH_BEND_PATTERN = [
+	5560, 5520, 5580, 5490, 4620, 4420, 5540, 5510, 5590, 5500, 4520, 5570, 5460, 4380, 4460, 5550
+] as const;
+
+export function getHorrorPitchBend(stepIndex: number): number {
+	const safeIndex = Math.abs(Math.floor(stepIndex)) % PITCH_BEND_PATTERN.length;
+	return PITCH_BEND_PATTERN[safeIndex];
+}
