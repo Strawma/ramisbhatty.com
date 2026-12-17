@@ -627,6 +627,17 @@ test('the silly route remains separate, titled, and usable on mobile', async ({ 
 	await expect(page.locator('a[href="/silly/who-is-ramis-bhatty"]')).toBeVisible();
 	await expect(page.locator('canvas')).toHaveAttribute('aria-hidden', 'true');
 
+	await page.waitForLoadState('networkidle');
+	await expect(page.locator('[data-volume-pip]')).toHaveCount(10);
+	await expect(page.locator('[data-volume-pip="on"]')).toHaveCount(4);
+	const volumeSlider = page.locator('#midi-volume');
+	await volumeSlider.fill('7');
+	await expect(page.locator('[data-volume-pip="on"]')).toHaveCount(7);
+	await expect(volumeSlider).toHaveAttribute('aria-valuetext', '70 percent');
+	await volumeSlider.fill('0');
+	await expect(page.locator('[data-volume-pip="on"]')).toHaveCount(0);
+	await expect(volumeSlider).toHaveAttribute('aria-valuetext', 'Muted');
+
 	const dimensions = await page.evaluate(() => ({
 		scrollWidth: document.documentElement.scrollWidth,
 		clientWidth: document.documentElement.clientWidth

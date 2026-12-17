@@ -31,11 +31,16 @@
 		send?: (msg: number[], time?: number) => void;
 	}
 
+	const MAX_VOLUME = 0.6;
+	const VOLUME_STEPS = 10;
+	const volumePips = Array.from({ length: VOLUME_STEPS }, (_, index) => index + 1);
+
 	let synth = $state<TinySynth | null>(null);
 	let currentMidiUrl = $state<string | null>(null);
 	let isPlaying = $state<boolean>(false);
 	let isLoading = $state<boolean>(false);
-	let volume = $state<number>(0.25);
+	let volumeLevel = $state<number>(4);
+	let volume = $derived((volumeLevel / VOLUME_STEPS) * MAX_VOLUME);
 
 	let playbackInterval: number | undefined;
 	let wobbleInterval: number | undefined;
@@ -249,9 +254,10 @@
 
 	function updateVolume(e: Event) {
 		const target = e.target as HTMLInputElement;
-		volume = parseFloat(target.value);
+		const parsed = Math.round(Number(target.value));
+		volumeLevel = Number.isFinite(parsed) ? Math.max(0, Math.min(VOLUME_STEPS, parsed)) : 0;
 		if (synth) {
-			synth.setMasterVol(volume);
+			synth.setMasterVol((volumeLevel / VOLUME_STEPS) * MAX_VOLUME);
 		}
 	}
 
@@ -353,19 +359,52 @@
 		</button>
 	</div>
 
-	<!-- Volume Slider -->
-	<div class="flex items-center justify-center gap-2 text-xs font-bold text-white">
-		<label for="midi-volume">VOL:</label>
-		<input
-			id="midi-volume"
-			type="range"
-			min="0"
-			max="0.6"
-			step="0.01"
-			value={volume}
-			oninput={updateVolume}
-			class="w-24 cursor-pointer {horror ? 'accent-red-500' : 'accent-yellow-300'}"
-			aria-valuetext={`${Math.round((volume / 0.6) * 100)} percent`}
-		/>
+	<!-- Pipped volume bar -->
+	<div class="mx-auto max-w-[144px]">
+		<div
+			class="flex items-center justify-between text-xs font-bold {horror
+				? 'text-red-400'
+				: 'text-white'}"
+		>
+			<label for="midi-volume">VOL:</label>
+			<span class="font-mono">{volumeLevel === 0 ? 'MUTE' : `${volumeLevel * 10}%`}</span>
+		</div>
+		<div
+			class="relative mt-1 flex h-6 w-full items-stretch gap-[2px] border-2 bg-black p-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 {horror
+				? 'border-red-900 has-[:focus-visible]:outline-red-400'
+				: 'border-black has-[:focus-visible]:outline-yellow-300'}"
+		>
+			{#each volumePips as pip (pip)}
+				{@const lit = pip <= volumeLevel}
+				<span
+					aria-hidden="true"
+					data-volume-pip={lit ? 'on' : 'off'}
+					class="flex-1 {horror
+						? lit
+							? pip >= 9
+								? 'bg-red-400'
+								: 'bg-red-600'
+							: 'bg-[#1c0b0e]'
+						: lit
+							? pip >= 9
+								? 'bg-[#ff2222]'
+								: pip >= 7
+									? 'bg-[#ffff00]'
+									: 'bg-[#00ff00]'
+							: 'bg-neutral-800'}"
+				></span>
+			{/each}
+			<input
+				id="midi-volume"
+				type="range"
+				min="0"
+				max={VOLUME_STEPS}
+				step="1"
+				value={volumeLevel}
+				oninput={updateVolume}
+				class="absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0"
+				aria-valuetext={volumeLevel === 0 ? 'Muted' : `${volumeLevel * 10} percent`}
+			/>
+		</div>
 	</div>
 </div>
