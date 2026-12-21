@@ -38,9 +38,10 @@
 		<a
 			href={resolve(nav.home)}
 			aria-current={isActive(nav.home) ? 'page' : undefined}
-			class="decoration-neutral-400 underline-offset-4 transition-colors hover:text-neutral-600 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 dark:decoration-neutral-500 dark:hover:text-neutral-300"
-			class:font-semibold={isActive(nav.home)}
-			class:underline={isActive(nav.home)}
+			class={[
+				'decoration-neutral-400 underline-offset-4 transition-colors hover:text-neutral-600 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 dark:decoration-neutral-500 dark:hover:text-neutral-300',
+				isActive(nav.home) && 'font-semibold underline'
+			]}
 		>
 			Home
 		</a>
@@ -48,9 +49,10 @@
 			<a
 				href={resolve(link.href)}
 				aria-current={isActive(link.href) ? 'page' : undefined}
-				class="decoration-neutral-400 underline-offset-4 transition-colors hover:text-neutral-600 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 dark:decoration-neutral-500 dark:hover:text-neutral-300"
-				class:font-semibold={isActive(link.href)}
-				class:underline={isActive(link.href)}
+				class={[
+					'decoration-neutral-400 underline-offset-4 transition-colors hover:text-neutral-600 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 dark:decoration-neutral-500 dark:hover:text-neutral-300',
+					isActive(link.href) && 'font-semibold underline'
+				]}
 			>
 				{link.label}
 			</a>

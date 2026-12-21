@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhanceForm } from '#lib/forms.ts';
 	import type { SubmitFunction } from '$app/forms';
 	import { tick, untrack } from 'svelte';
 
@@ -32,7 +32,7 @@
 		author = suggestion?.author ?? '';
 	});
 
-	const enhanceForm: SubmitFunction = ({ cancel }) => {
+	const submitSuggestion: SubmitFunction = ({ cancel }) => {
 		if (pending) {
 			cancel();
 			return;
@@ -54,7 +54,7 @@
 <form
 	method="POST"
 	action="?/saveSuggestion"
-	use:enhance={enhanceForm}
+	{@attach enhanceForm(submitSuggestion)}
 	aria-busy={pending}
 	class="border-2 border-black bg-white p-3"
 >

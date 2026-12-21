@@ -185,7 +185,7 @@
 		onFocus();
 	}
 
-	function routeWheelToPage(node: HTMLElement): { destroy: () => void } {
+	function routeWheelToPage(node: HTMLElement): () => void {
 		const handleWheel = (event: WheelEvent) => {
 			if (tray || !desktopWindowsEnabled() || event.ctrlKey) return;
 
@@ -207,7 +207,7 @@
 		};
 
 		node.addEventListener('wheel', handleWheel, { passive: false });
-		return { destroy: () => node.removeEventListener('wheel', handleWheel) };
+		return () => node.removeEventListener('wheel', handleWheel);
 	}
 
 	onDestroy(removeInteractionListeners);
@@ -217,12 +217,11 @@
 	role="group"
 	id={tray ? panelId : undefined}
 	data-interaction={interaction?.kind}
-	class="dashboard-window min-w-0"
-	class:dashboard-window--tray={tray}
+	class={['dashboard-window min-w-0', tray && 'dashboard-window--tray']}
 	style:order={position}
 	style={`--window-x: ${localGeometry.x}px; --window-y: ${localGeometry.y}px; --window-width: ${localGeometry.width}px; --window-height: ${localGeometry.height}px; --window-z: ${zIndex};`}
 	onpointerdown={onFocus}
-	use:routeWheelToPage
+	{@attach routeWheelToPage}
 >
 	<div
 		role="toolbar"

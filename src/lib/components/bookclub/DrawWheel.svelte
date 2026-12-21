@@ -193,7 +193,7 @@
 								stroke="black"
 								stroke-width="1"
 							/>
-							{@const label = labelPoint(index, wheel.ordered.length)}
+							{const label = $derived(labelPoint(index, wheel.ordered.length))}
 							<text
 								x={label.x}
 								y={label.y}
@@ -235,9 +235,12 @@
 		<ol class="mt-3 grid gap-2 sm:grid-cols-2">
 			{#each wheel.ordered as suggestion, index (suggestion.id)}
 				<li
-					class:border-[#800000]={finished && suggestion.id === winnerSuggestionId}
-					class:bg-[#fff0f0]={finished && suggestion.id === winnerSuggestionId}
-					class="border-2 border-black bg-white p-3"
+					class={[
+						'border-2 p-3',
+						finished && suggestion.id === winnerSuggestionId
+							? 'border-[#800000] bg-[#fff0f0]'
+							: 'border-black bg-white'
+					]}
 				>
 					<p class="text-xs font-bold text-[#800080]">
 						TICKET {index + 1} // {suggestion.memberName.toUpperCase()}

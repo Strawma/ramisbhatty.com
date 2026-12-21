@@ -163,11 +163,10 @@
 	{/each}
 
 	<main
-		class="min-h-screen font-['pixel-sans',cursive]"
-		class:text-black={!sillyTheme.isHorror}
-		class:text-zinc-200={sillyTheme.isHorror}
-		class:silly-horror={sillyTheme.isHorror}
-		class:silly-horror-backdrop={sillyTheme.isHorror}
+		class={[
+			"min-h-screen font-['pixel-sans',cursive]",
+			sillyTheme.isHorror ? 'silly-horror silly-horror-backdrop text-zinc-200' : 'text-black'
+		]}
 		data-silly-mode={sillyTheme.isHorror ? 'horror' : 'normal'}
 		data-horror-glitch={activeGlitch ?? undefined}
 		style={sillyTheme.isHorror
@@ -179,10 +178,11 @@
 		{/if}
 
 		<div
-			class="relative z-20 mx-auto flex min-h-screen max-w-3xl flex-col px-8 {sillyTheme.isHorror
-				? 'silly-glitch-shell bg-[#0b0b0d]'
-				: 'bg-[#c0c0c0]'}"
-			class:silly-channel-snap={sillyTheme.isHorror && channelSnapping}
+			class={[
+				'relative z-20 mx-auto flex min-h-screen max-w-3xl flex-col px-8',
+				sillyTheme.isHorror ? 'silly-glitch-shell bg-[#0b0b0d]' : 'bg-[#c0c0c0]',
+				sillyTheme.isHorror && channelSnapping && 'silly-channel-snap'
+			]}
 		>
 			<div class="flex flex-wrap items-center justify-between gap-2 py-3 text-xs">
 				{#if sillyTheme.isHorror}

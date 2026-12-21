@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhanceForm } from '#lib/forms.ts';
 	import type { SubmitFunction } from '$app/forms';
 	import { onMount, untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -303,7 +303,7 @@
 				<p>&gt; no messages yet. Say something about a book.</p>
 			{:else}
 				{#each visibleMessages as message, index (message.id)}
-					{@const previousMessage = visibleMessages[index - 1]}
+					{const previousMessage = $derived(visibleMessages[index - 1])}
 					{#if !previousMessage || messageDateKey(previousMessage.createdAt) !== messageDateKey(message.createdAt)}
 						<div
 							role="separator"
@@ -313,8 +313,10 @@
 						</div>
 					{/if}
 					<div
-						class:my-1={message.isAnnouncement}
-						class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 gap-y-0.5 sm:grid-cols-[4.5rem_minmax(6rem,8rem)_minmax(0,1fr)_auto] sm:gap-2"
+						class={[
+							'grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 gap-y-0.5 sm:grid-cols-[4.5rem_minmax(6rem,8rem)_minmax(0,1fr)_auto] sm:gap-2',
+							message.isAnnouncement && 'my-1'
+						]}
 					>
 						<time class="shrink-0 text-green-700" datetime={message.createdAt}>
 							[{formatMessageTime(message.createdAt)}]
@@ -326,16 +328,19 @@
 						{:else}
 							<span
 								style={`color: ${message.memberColor}; --member-color: ${message.memberColor};`}
-								class:chat-name-outline={message.memberColorNeedsOutline}
-								class="min-w-0 truncate font-bold"
+								class={[
+									'min-w-0 truncate font-bold',
+									message.memberColorNeedsOutline && 'chat-name-outline'
+								]}
 								title={message.memberName}
 							>
 								{message.memberName}:
 							</span>
 							<span
-								class:text-gray-500={message.isDeleted}
-								class:italic={message.isDeleted}
-								class="col-span-3 row-start-2 min-w-0 break-words sm:col-span-1 sm:row-auto"
+								class={[
+									'col-span-3 row-start-2 min-w-0 break-words sm:col-span-1 sm:row-auto',
+									message.isDeleted && 'text-gray-500 italic'
+								]}
 							>
 								{message.body}
 							</span>
@@ -344,7 +349,7 @@
 							<form
 								method="POST"
 								action={message.isOwn ? '?/deleteOwnMessage' : '?/deleteMessage'}
-								use:enhance={enhanceChatForm}
+								{@attach enhanceForm(enhanceChatForm)}
 								class="col-start-3 row-start-1 ml-auto shrink-0 sm:col-auto sm:row-auto"
 							>
 								<input type="hidden" name="messageId" value={message.id} />
@@ -362,7 +367,7 @@
 							<form
 								method="POST"
 								action="?/restoreMessage"
-								use:enhance={enhanceChatForm}
+								{@attach enhanceForm(enhanceChatForm)}
 								class="col-start-3 row-start-1 ml-auto shrink-0 sm:col-auto sm:row-auto"
 							>
 								<input type="hidden" name="messageId" value={message.id} />
@@ -392,9 +397,10 @@
 				{#each visibleMembers as member (member.id)}
 					<li class="flex min-w-0 items-center gap-2">
 						<span
-							class:bg-green-600={member.isOnline}
-							class:bg-red-700={!member.isOnline}
-							class="h-2 w-2 shrink-0 rounded-full border border-black"
+							class={[
+								'h-2 w-2 shrink-0 rounded-full border border-black',
+								member.isOnline ? 'bg-green-600' : 'bg-red-700'
+							]}
 							aria-hidden="true"
 						></span>
 						<span class="min-w-0 truncate font-bold" title={member.name}>
@@ -410,7 +416,7 @@
 		<form
 			method="POST"
 			action="?/sendMessage"
-			use:enhance={enhanceChatForm}
+			{@attach enhanceForm(enhanceChatForm)}
 			aria-busy={chatActionPending}
 			class="mt-3 flex gap-2"
 		>

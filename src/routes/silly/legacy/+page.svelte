@@ -118,7 +118,7 @@
 		<img id="ramisImage" src={ramisIsGoober ? GooberSrc : RamisRealSrc} alt="ramis" />
 	</button>
 	{#key foxyKey}
-		<img id="foxyJumpscare" class:visible={foxyVisible} src={FoxySrc} alt="foxy" />
+		<img id="foxyJumpscare" class={foxyVisible ? 'visible' : undefined} src={FoxySrc} alt="foxy" />
 	{/key}
 
 	<button id="doNotClick" type="button" onclick={startJumpscare}>Do not click</button>

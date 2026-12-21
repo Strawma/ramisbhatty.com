@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { enhance } from '$app/forms';
+	import { enhanceForm } from '#lib/forms.ts';
 	import { onMount } from 'svelte';
 	import bookclubSystemMessages from '#lib/data/bookclub-system-messages.json';
 	import DashboardPanel from '#lib/components/bookclub/DashboardPanel.svelte';
@@ -261,8 +261,10 @@
 						<h2 class="mt-2 text-2xl font-black sm:text-4xl">Hello, {data.member.name}.</h2>
 						{#if form?.error || form?.success}
 							<p
-								class:text-green-700={form?.success}
-								class="mt-3 border-2 border-black bg-white px-3 py-2 font-bold text-[#800000]"
+								class={[
+									'mt-3 border-2 border-black bg-white px-3 py-2 font-bold',
+									form?.success ? 'text-green-700' : 'text-[#800000]'
+								]}
 								role={form?.error ? 'alert' : 'status'}
 							>
 								{form.error ?? form.success}
@@ -305,7 +307,7 @@
 									REPLAY UPCOMING DRAW &gt;
 								</a>
 								{#if data.member.role === 'admin'}
-									<form method="POST" action="?/advanceBook" use:enhance class="mt-3">
+									<form method="POST" action="?/advanceBook" {@attach enhanceForm()} class="mt-3">
 										<input type="hidden" name="cycleId" value={data.dashboard.upcomingCycle.id} />
 										<input
 											type="hidden"
@@ -657,7 +659,12 @@
 													0
 												)} tickets submitted.
 											</p>
-											<form method="POST" action="?/closeCycle" use:enhance class="mt-3">
+											<form
+												method="POST"
+												action="?/closeCycle"
+												{@attach enhanceForm()}
+												class="mt-3"
+											>
 												<button
 													type="submit"
 													class="border-2 border-black bg-[#d4d0c8] px-3 py-2 font-bold shadow-[2px_2px_0_#000] hover:bg-white"
@@ -686,7 +693,12 @@
 											{#if data.dashboard.upcomingCycle}
 												<p class="mt-2 text-xs">Start the upcoming book before spinning another.</p>
 											{/if}
-											<form method="POST" action="?/reopenCycle" use:enhance class="mt-3">
+											<form
+												method="POST"
+												action="?/reopenCycle"
+												{@attach enhanceForm()}
+												class="mt-3"
+											>
 												<input
 													type="hidden"
 													name="cycleId"
@@ -699,7 +711,7 @@
 													REOPEN SUGGESTIONS
 												</button>
 											</form>
-											<form method="POST" action="?/draw" use:enhance class="mt-3">
+											<form method="POST" action="?/draw" {@attach enhanceForm()} class="mt-3">
 												<button
 													type="submit"
 													disabled={Boolean(data.dashboard.upcomingCycle)}
@@ -712,7 +724,12 @@
 									{:else}
 										<div class="border-2 border-black bg-white p-3">
 											<p class="font-bold">START A NEW BOOK POLL</p>
-											<form method="POST" action="?/createCycle" use:enhance class="mt-3">
+											<form
+												method="POST"
+												action="?/createCycle"
+												{@attach enhanceForm()}
+												class="mt-3"
+											>
 												<button
 													type="submit"
 													class="border-2 border-black bg-[#d4d0c8] px-3 py-2 font-bold shadow-[2px_2px_0_#000] hover:bg-white"
@@ -734,7 +751,7 @@
 										<form
 											method="POST"
 											action="?/scheduleMeeting"
-											use:enhance
+											{@attach enhanceForm()}
 											class="mt-3 space-y-2"
 										>
 											<label class="block text-xs font-bold" for="scheduled-for">

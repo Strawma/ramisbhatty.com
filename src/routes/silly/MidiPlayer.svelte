@@ -375,7 +375,7 @@
 				: 'border-black has-[:focus-visible]:outline-yellow-300'}"
 		>
 			{#each volumePips as pip (pip)}
-				{@const lit = pip <= volumeLevel}
+				{const lit = $derived(pip <= volumeLevel)}
 				<span
 					aria-hidden="true"
 					data-volume-pip={lit ? 'on' : 'off'}

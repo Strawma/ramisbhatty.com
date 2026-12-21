@@ -62,8 +62,10 @@
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="prose prose-neutral dark:prose-invert mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-12 print:max-w-none print:px-0 print:py-0"
-		class:cv-page={page.url.pathname === '/cv'}
+		class={[
+			'prose prose-neutral dark:prose-invert mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-12 print:max-w-none print:px-0 print:py-0',
+			page.url.pathname === '/cv' && 'cv-page'
+		]}
 	>
 		{@render children()}
 	</main>

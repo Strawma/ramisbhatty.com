@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhanceForm } from '#lib/forms.ts';
 
 	type Member = {
 		name: string;
@@ -13,7 +13,7 @@
 	<form
 		method="POST"
 		action="?/changeDisplayName"
-		use:enhance
+		{@attach enhanceForm()}
 		class="space-y-2 border-2 border-black bg-white p-3"
 	>
 		<label for="profile-display-name" class="block text-xs font-bold text-[#000080]">
@@ -39,7 +39,7 @@
 	<form
 		method="POST"
 		action="?/changeChatColor"
-		use:enhance
+		{@attach enhanceForm()}
 		class="space-y-2 border-2 border-black bg-white p-3"
 	>
 		<label for="profile-chat-color" class="block text-xs font-bold text-[#000080]">

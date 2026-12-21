@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhanceForm } from '#lib/forms.ts';
 
 	let { data, form } = $props();
 	let isReset = $derived(data.invitation?.purpose === 'reset');
@@ -40,7 +40,7 @@
 					</p>
 				</div>
 
-				<form method="POST" use:enhance class="mt-5 space-y-4">
+				<form method="POST" {@attach enhanceForm()} class="mt-5 space-y-4">
 					<div>
 						<label for="invite-code" class="block font-bold text-[#000080]">NEW LOGIN CODE</label>
 						<input

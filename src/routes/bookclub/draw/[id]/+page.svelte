@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhanceForm } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import DrawWheel from '#lib/components/bookclub/DrawWheel.svelte';
 	import ClubNav from '../../ClubNav.svelte';
@@ -72,7 +72,12 @@
 									Use only when the selection cannot go ahead. The rejected book stays out of this
 									poll, and the reason is visible to all members.
 								</p>
-								<form method="POST" action="?/reroll" use:enhance class="mt-3 space-y-2">
+								<form
+									method="POST"
+									action="?/reroll"
+									{@attach enhanceForm()}
+									class="mt-3 space-y-2"
+								>
 									<input type="hidden" name="drawId" value={data.replay.drawId} />
 									<label for="reroll-reason" class="block font-bold">Reason for reroll</label>
 									<textarea

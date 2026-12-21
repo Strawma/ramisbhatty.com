@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhanceForm } from '#lib/forms.ts';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import ClubNav from '../../ClubNav.svelte';
@@ -188,7 +188,7 @@
 							<form
 								method="POST"
 								action="?/saveReview"
-								use:enhance
+								{@attach enhanceForm()}
 								class="border-2 border-black bg-[#ffffcc] p-3"
 							>
 								<fieldset disabled={!reviewFormReady} class="m-0 min-w-0 border-0 p-0">
@@ -253,8 +253,10 @@
 
 									{#if form?.error || form?.success}
 										<p
-											class:text-green-700={form?.success}
-											class="mt-3 border-2 border-black bg-white p-2 font-bold text-[#800000]"
+											class={[
+												'mt-3 border-2 border-black bg-white p-2 font-bold',
+												form?.success ? 'text-green-700' : 'text-[#800000]'
+											]}
 											role={form?.error ? 'alert' : 'status'}
 										>
 											{form.error ?? form.success}

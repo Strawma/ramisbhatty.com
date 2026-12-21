@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhanceForm } from '#lib/forms.ts';
 	import ProfileSettings from '#lib/components/bookclub/ProfileSettings.svelte';
 	import ClubNav from '../ClubNav.svelte';
 
@@ -70,8 +70,10 @@
 						</p>
 						{#if form?.error || form?.success}
 							<p
-								class:text-green-700={form?.success}
-								class="mt-4 border-2 border-black bg-white px-3 py-2 font-bold text-[#800000]"
+								class={[
+									'mt-4 border-2 border-black bg-white px-3 py-2 font-bold',
+									form?.success ? 'text-green-700' : 'text-[#800000]'
+								]}
 								role={form?.error ? 'alert' : 'status'}
 							>
 								{form.error ?? form.success}
@@ -97,7 +99,12 @@
 						<div class="border-b-2 border-black bg-[#000080] px-3 py-2 font-bold text-white">
 							INVITE A NEW MEMBER
 						</div>
-						<form method="POST" action="?/createInvitation" use:enhance class="space-y-3 p-4">
+						<form
+							method="POST"
+							action="?/createInvitation"
+							{@attach enhanceForm()}
+							class="space-y-3 p-4"
+						>
 							<label for="username" class="block font-bold">USERNAME</label>
 							<input
 								id="username"
@@ -130,7 +137,12 @@
 						<div class="border-b-2 border-black bg-[#800080] px-3 py-2 font-bold text-white">
 							RESET A MEMBER LOGIN CODE
 						</div>
-						<form method="POST" action="?/resetInvite" use:enhance class="space-y-3 p-4">
+						<form
+							method="POST"
+							action="?/resetInvite"
+							{@attach enhanceForm()}
+							class="space-y-3 p-4"
+						>
 							<label for="reset-member" class="block font-bold">MEMBER</label>
 							<select
 								id="reset-member"
@@ -185,7 +197,12 @@
 										</td>
 										<td class="border border-black px-2 py-2">
 											<div class="flex flex-wrap gap-2">
-												<form method="POST" action="?/setUsername" use:enhance class="flex gap-1">
+												<form
+													method="POST"
+													action="?/setUsername"
+													{@attach enhanceForm()}
+													class="flex gap-1"
+												>
 													<input type="hidden" name="memberId" value={member.id} />
 													<input
 														name="username"
@@ -202,7 +219,7 @@
 													</button>
 												</form>
 												{#if member.id !== data.member.id}
-													<form method="POST" action="?/setMemberActive" use:enhance>
+													<form method="POST" action="?/setMemberActive" {@attach enhanceForm()}>
 														<input type="hidden" name="memberId" value={member.id} />
 														<input
 															type="hidden"
@@ -217,7 +234,7 @@
 														</button>
 													</form>
 												{/if}
-												<form method="POST" action="?/logoutAll" use:enhance>
+												<form method="POST" action="?/logoutAll" {@attach enhanceForm()}>
 													<input type="hidden" name="memberId" value={member.id} />
 													<button
 														type="submit"
@@ -287,7 +304,7 @@
 												<form
 													method="POST"
 													action="?/deleteBookPoll"
-													use:enhance
+													{@attach enhanceForm()}
 													onsubmit={(event) => confirmBookPollDelete(event, poll.book?.title ?? '')}
 												>
 													<input type="hidden" name="pollId" value={poll.id} />
@@ -344,7 +361,7 @@
 										</td>
 										<td class="border border-black px-2 py-2">
 											{#if invitationLabel(invitation) === 'ACTIVE'}
-												<form method="POST" action="?/revokeInvitation" use:enhance>
+												<form method="POST" action="?/revokeInvitation" {@attach enhanceForm()}>
 													<input type="hidden" name="invitationId" value={invitation.id} />
 													<button
 														type="submit"
