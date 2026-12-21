@@ -2,6 +2,7 @@ import { randomBytes, webcrypto } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
+export const DATABASE_ID = '17f73704-9818-4f07-a92b-d52caab3ab53';
 export const DATABASE_NAME = 'ramis-bookclub';
 const INVITE_HASH_ITERATIONS = 100_000;
 const MAX_INVITE_HASH_ITERATIONS = 1_000_000;
@@ -15,8 +16,8 @@ export function isValidUsername(username) {
 	return USERNAME_PATTERN.test(normalizeUsername(username));
 }
 
-// These scripts pass only escaped SQL literals to Wrangler. Raw invite codes are read from the
-// terminal and are never included in a command argument.
+// These scripts pass only escaped SQL literals to the Cloudflare CLI. Raw invite codes are read
+// from the terminal and are never included in a command argument.
 export function sqlString(value) {
 	return `'${value.replaceAll("'", "''")}'`;
 }
@@ -149,21 +150,13 @@ export async function verifyInviteCode(inviteCode, encodedHash) {
 	}
 }
 
-export function runWrangler(command, json = false) {
-	const args = [
-		'exec',
-		'wrangler',
-		'd1',
-		'execute',
-		DATABASE_NAME,
-		'--remote',
-		'--command',
-		command
-	];
+export function readQueryResults(output) {
+	const payload = JSON.parse(output);
+	return Array.isArray(payload) ? payload[0]?.results : payload?.result?.[0]?.results;
+}
 
-	if (json) {
-		args.push('--json');
-	}
+export function runD1Query(command) {
+	const args = ['exec', 'cf', 'd1', 'query', DATABASE_ID, '--sql', command];
 
 	return new Promise((resolve, reject) => {
 		const child = spawn('pnpm', args, { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -179,7 +172,7 @@ export function runWrangler(command, json = false) {
 		child.on('error', reject);
 		child.on('close', (code) => {
 			if (code !== 0) {
-				reject(new Error(errors.trim() || `Wrangler exited with code ${code}.`));
+				reject(new Error(errors.trim() || `cf exited with code ${code}.`));
 			} else {
 				resolve(output);
 			}

@@ -3,18 +3,17 @@ import {
 	askSecret,
 	isValidUsername,
 	normalizeUsername,
-	runWrangler,
+	readQueryResults,
+	runD1Query,
 	verifyInviteCode
 } from './bookclub-provisioning.mjs';
 
 async function main() {
 	// This command is read-only and helps separate a bad code from a deployed-runtime issue.
-	const output = await runWrangler(
-		`SELECT id, username, name, role, invite_code_hash FROM bookclub_members WHERE active = 1;`,
-		true
+	const output = await runD1Query(
+		`SELECT id, username, name, role, invite_code_hash FROM bookclub_members WHERE active = 1;`
 	);
-	const payload = JSON.parse(output);
-	const members = payload?.[0]?.results;
+	const members = readQueryResults(output);
 
 	if (!Array.isArray(members)) {
 		throw new Error('Could not read active members from D1. No changes were made.');

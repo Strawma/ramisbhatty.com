@@ -20,15 +20,14 @@ export default defineConfig({
 			csrf: {
 				trustedOrigins: ['https://ramisbhatty.com', 'https://www.ramisbhatty.com']
 			},
-			adapter: adapter({
-				platformProxy: process.env.BOOKCLUB_E2E_PERSIST_DIR
+			adapter: adapter(
+				process.env.BOOKCLUB_E2E_PERSIST_DIR
 					? {
-							// Wrangler adds /v3 to --persist-to; the proxy expects the full path.
-							persist: { path: `${process.env.BOOKCLUB_E2E_PERSIST_DIR}/v3` },
+							persistState: { path: process.env.BOOKCLUB_E2E_PERSIST_DIR },
 							remoteBindings: false
 						}
 					: undefined
-			})
+			)
 		})
 	]
 });

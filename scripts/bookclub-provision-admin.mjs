@@ -6,24 +6,23 @@ import {
 	hashInviteCode,
 	isValidUsername,
 	normalizeUsername,
-	runWrangler,
+	readQueryResults,
+	runD1Query,
 	sqlString
 } from './bookclub-provisioning.mjs';
 
 function readCount(output) {
-	const payload = JSON.parse(output);
-	const count = payload?.[0]?.results?.[0]?.count;
+	const count = readQueryResults(output)?.[0]?.count;
 
 	if (!Number.isInteger(count)) {
-		throw new Error('Could not read the member count from Wrangler. No changes were made.');
+		throw new Error('Could not read the member count from D1. No changes were made.');
 	}
 
 	return count;
 }
 
 function readInsertedMember(output, id) {
-	const payload = JSON.parse(output);
-	const member = payload?.[0]?.results?.find((result) => result.id === id);
+	const member = readQueryResults(output)?.find((result) => result.id === id);
 
 	if (!member) {
 		throw new Error(
@@ -36,7 +35,7 @@ async function main() {
 	// Bootstrap is intentionally limited to an empty member table. Later members should be added
 	// through an authenticated admin workflow rather than by rerunning this command.
 	console.log(`Checking ${DATABASE_NAME} before creating the first admin...`);
-	const countOutput = await runWrangler('SELECT COUNT(*) AS count FROM bookclub_members;', true);
+	const countOutput = await runD1Query('SELECT COUNT(*) AS count FROM bookclub_members;');
 
 	if (readCount(countOutput) !== 0) {
 		throw new Error(
@@ -80,11 +79,10 @@ SELECT ${sqlString(id)}, ${sqlString(username)}, ${sqlString(name)}, ${sqlString
 WHERE NOT EXISTS (SELECT 1 FROM bookclub_members);`;
 
 	console.log('Creating the admin record remotely...');
-	await runWrangler(insert);
+	await runD1Query(insert);
 
-	const verify = await runWrangler(
-		`SELECT id, username, name, role FROM bookclub_members WHERE id = ${sqlString(id)};`,
-		true
+	const verify = await runD1Query(
+		`SELECT id, username, name, role FROM bookclub_members WHERE id = ${sqlString(id)};`
 	);
 	readInsertedMember(verify, id);
 

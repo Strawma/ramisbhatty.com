@@ -13,9 +13,9 @@ Installed addons:
 Uses pnpm package manager.
 
 The `.node-version` file selects Node.js 24.22.0 for Cloudflare Workers Builds and CI, and
-`packageManager` in `package.json` pins pnpm `12.23.0` across local development, CI, and
-Workers Builds. Node.js 22.17 or newer is required by SvelteKit 3.5. Use Unix-native tools in the
-development environment.
+`packageManager` in `package.json` pins pnpm `12.30.1` across local development, CI, and
+Workers Builds. Node.js 22.19 or newer is required by the Cloudflare CLI (`cf`). Use Unix-native
+tools in the development environment.
 
 ### Local development
 
@@ -42,16 +42,17 @@ The security override in `pnpm-workspace.yaml` raises Tailwind Typography's
 `postcss-selector-parser` dependency to 7.1.6 or newer. ESLint 10.15 and `typescript-eslint`
 8.73 now depend on `minimatch` 11 directly, so no `minimatch` override is needed. Recheck
 `pnpm why postcss-selector-parser` and `pnpm audit` when upgrading `@tailwindcss/typography`;
-remove the override once upstream no longer needs it. Wrangler 4.173.1, `@cloudflare/vite-plugin` 1.72.2, and `@cloudflare/vitest-plugin` 1.11.3 pull
-patched `undici` 7.30.2 and 8.13.1, and the test plugin also resolves to patched `zod` 4.6.6.
+remove the override once upstream no longer needs it. `@cloudflare/vite-plugin` 2.2.0,
+`@cloudflare/vitest-plugin` 1.13.0, `cf` 1.2.0, and Wrangler 4.173.1 (pulled transitively by
+`@sveltejs/adapter-cloudflare`) resolve patched `undici` 8.13.1 and `zod` 4.6.6.
 Miniflare pins patched `sharp` itself, so these packages need no security overrides. Run
 `pnpm why undici` and `pnpm audit` after updates to check the resolved dependency tree.
 
-The app uses stable SvelteKit 3 and Cloudflare adapter 9 targeting Cloudflare Workers with Static
-Assets. Import Cloudflare bindings from `cloudflare:workers`; their shared types live in
-`Cloudflare.Env` in `src/app.d.ts`. Bindings are read when handling requests, and local development
-uses the adapter's platform proxy. The `#lib/*` import map uses explicit file extensions so Vite and
-TypeScript resolve the same files.
+The app uses stable SvelteKit 3 and Cloudflare adapter 10 targeting Cloudflare Workers with Static
+Assets, configured in `cloudflare.config.ts`. Import Cloudflare bindings from `cloudflare:workers`;
+their shared types live in `Cloudflare.Env` in `src/app.d.ts`. Bindings are read when handling
+requests, and local development uses the adapter's platform proxy. The `#lib/*` import map uses
+explicit file extensions so Vite and TypeScript resolve the same files.
 
 The Workers unit tests use Vitest 5 with `@cloudflare/vitest-plugin`. Their SvelteKit configuration
 omits the deployment adapter because the test plugin supplies native Workers bindings and an
@@ -60,7 +61,7 @@ isolated D1 database. Adapter emulation would shadow those test bindings.
 ### TypeScript compatibility
 
 Keep `typescript` on 6.0.3 while the toolchain requires the JavaScript compiler API. SvelteKit 3.5
-and `svelte-check` 4.8.0 declare TypeScript `^6.0.0 || ^7.1.0`, while `typescript-eslint` 8.75.0
+and `svelte-check` 4.8.1 declare TypeScript `^6.0.0 || ^7.1.0`, while `typescript-eslint` 8.76.0
 still requires TypeScript `<6.1.0`.
 
 TypeScript 7.0 uses the native compiler and does not expose the API these tools need. Microsoft
@@ -85,7 +86,7 @@ SvelteKit and the Cloudflare adapter are grouped separately and require manual r
 their APIs and Cloudflare binding access must stay compatible.
 
 CI uses `actions/checkout@v7`, `pnpm/action-setup@v6`, and `actions/setup-node@v7` on GitHub-hosted
-Ubuntu runners, reading Node.js 24.22.0 from `.node-version` and pnpm 12.23.0 from
+Ubuntu runners, reading Node.js 24.22.0 from `.node-version` and pnpm 12.30.1 from
 `packageManager` in `package.json`.
 
 CI runs lint, type checks, unit tests, and a production build for pushes and pull requests targeting
@@ -143,7 +144,7 @@ link that creates a local admin session without contacting Turnstile. This route
 production builds.
 
 ```bash
-pnpm exec wrangler d1 migrations apply ramis-bookclub --local
+pnpm exec cf d1 migrations apply 17f73704-9818-4f07-a92b-d52caab3ab53 --local
 pnpm dev
 ```
 
@@ -321,24 +322,25 @@ When book-club schema changes are added, apply any pending append-only migration
 database before deploying the corresponding application code:
 
 ```bash
-pnpm dlx wrangler d1 migrations apply ramis-bookclub --remote
+pnpm exec cf d1 migrations apply 17f73704-9818-4f07-a92b-d52caab3ab53
 ```
 
 ### Cloudflare Workers
 
-The site deploys to Cloudflare Workers with Static Assets using `@sveltejs/adapter-cloudflare` 9 and
-Workers Builds. `.node-version` selects the tested Node.js 24.22.0 release shared across CI and
-Workers Builds (Node.js 22.17 or newer is required by SvelteKit 3.5).
+The site deploys to Cloudflare Workers with Static Assets using `@sveltejs/adapter-cloudflare` 10,
+`cloudflare.config.ts`, the Cloudflare CLI (`cf`), and Workers Builds. `.node-version` selects the
+tested Node.js 24.22.0 release shared across CI and Workers Builds (Node.js 22.19 or newer is
+required by `cf`).
 
-- Production build command: `pnpm run build` (generates `.svelte-kit/cloudflare/worker/wrangler.json`
-  and `.wrangler/deploy/config.json` automatically; `wrangler.jsonc` intentionally omits `main` and
-  `assets.directory`).
-- Production deploy command: `pnpm exec wrangler deploy` (deploys `ramisbhatty-com` with the
-  `BOOKCLUB_DB` D1 binding and `workers_dev: false` / `preview_urls: false`).
-- Preview build & deploy: `CLOUDFLARE_ENV=preview pnpm run build` followed by
-  `pnpm exec wrangler deploy` or `pnpm exec wrangler versions upload` (targets `ramisbhatty-com-preview`
+- Production build command: `pnpm run build` (emits Cloudflare Build Output under
+  `.cloudflare/output/v1/`).
+- Production deploy command: `pnpm exec cf deploy --prebuilt` (or `pnpm exec cf deploy`; deploys
+  `ramisbhatty-com` with the `BOOKCLUB_DB` D1 binding and `workersDev: false` /
+  `previewUrls: false`).
+- Preview build and deploy: `CLOUDFLARE_PREVIEW_BUILD=true pnpm run build` followed by
+  `pnpm exec cf previews deploy --prebuilt --mode production` (targets `ramisbhatty-com-preview`
   without `BOOKCLUB_DB` so preview deployments stay isolated from production D1).
-- Local built-Worker preview: `pnpm build && pnpm exec wrangler dev`.
+- Local built-Worker preview: `pnpm build && pnpm preview`.
 - Store `TURNSTILE_SECRET_KEY` as an encrypted Worker secret on `ramisbhatty-com`.
 - Leave `NODE_VERSION` and `PNPM_VERSION` unset in Workers Builds so `.node-version` and
   `packageManager` in `package.json` stay the single source of truth, and keep `pnpm-lock.yaml`

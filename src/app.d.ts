@@ -16,7 +16,7 @@ declare global {
 
 	namespace Cloudflare {
 		interface Env {
-			// These names must stay aligned with the production Pages bindings and vars.
+			// These names must stay aligned with the Worker bindings in cloudflare.config.ts.
 			BOOKCLUB_DB: D1Database;
 			TURNSTILE_SITE_KEY?: string;
 			TURNSTILE_SECRET_KEY?: string;

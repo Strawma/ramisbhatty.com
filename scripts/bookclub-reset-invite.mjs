@@ -2,13 +2,13 @@ import {
 	ask,
 	askSecret,
 	hashInviteCode,
-	runWrangler,
+	readQueryResults,
+	runD1Query,
 	sqlString
 } from './bookclub-provisioning.mjs';
 
 function readAdmins(output) {
-	const payload = JSON.parse(output);
-	const admins = payload?.[0]?.results;
+	const admins = readQueryResults(output);
 
 	if (!Array.isArray(admins) || admins.length === 0) {
 		throw new Error('No active admin was found.');
@@ -20,9 +20,8 @@ function readAdmins(output) {
 async function main() {
 	// Reset only changes the selected admin hash; it does not create, deactivate, or delete members.
 	const admins = readAdmins(
-		await runWrangler(
-			`SELECT id, username, name, role FROM bookclub_members WHERE role = 'admin' AND active = 1 ORDER BY created_at;`,
-			true
+		await runD1Query(
+			`SELECT id, username, name, role FROM bookclub_members WHERE role = 'admin' AND active = 1 ORDER BY created_at;`
 		)
 	);
 
@@ -58,7 +57,7 @@ async function main() {
 	}
 
 	const inviteCodeHash = await hashInviteCode(inviteCode);
-	await runWrangler(
+	await runD1Query(
 		`UPDATE bookclub_members SET invite_code_hash = ${sqlString(inviteCodeHash)} WHERE id = ${sqlString(admin.id)} AND role = 'admin' AND active = 1;`
 	);
 
